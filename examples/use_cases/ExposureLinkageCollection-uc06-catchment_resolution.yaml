@@ -1,0 +1,38 @@
+# use_case: https://github.com/ga4gh/GA4GH_PLACE_BASED_EXPOSURE_STANDARD/issues/6
+# acceptance: The spatial resolution of a wastewater dataset can be stated as
+#   a sewershed / treatment-plant catchment.
+# status: gap
+# gap: SpatialResolutionTypeEnum has no catchment value. Proposed here:
+#   CATCHMENT_AREA (with admin_unit_name reused, or a new catchment_name).
+# expected_error: 'CATCHMENT_AREA' is not one of
+# ILLUSTRATIVE ONLY - values are placeholders.
+records:
+  - id: ECS-PB-WASTEWATER
+    cohort:
+      name: Example Cohort Study
+      acronym: ECS
+      collection_countries: [CA]
+    exposure:
+      domain: OTHER
+      domain_other: wastewater-based surveillance
+      name: Lead in wastewater influent
+      unit: ug/L
+    source_data:
+      origin: MONITORING_STATION
+      dataset_name: Example wastewater surveillance programme
+      dataset_version: "2024"
+      citations:
+        - text: Example wastewater surveillance programme, data release 2024.
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: [CA-ON]
+      spatial_resolution:
+        type: CATCHMENT_AREA
+      temporal_coverage:
+        start: "2022"
+        end: "2024"
+      temporal_resolution: WEEKLY
+    linkage:
+      spatial_linkage_unit: GEOCODED_ADDRESS
+      operation: POINT_IN_POLYGON
+      aggregation: MONTHLY_MEAN

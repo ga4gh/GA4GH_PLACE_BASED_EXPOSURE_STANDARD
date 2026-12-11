@@ -1,0 +1,45 @@
+# use_case: https://github.com/ga4gh/GA4GH_PLACE_BASED_EXPOSURE_STANDARD/issues/2
+# acceptance: A linkage centre can record who performed the linkage and the
+#   period for which the cohort's linkage permission is valid.
+# status: gap
+# gap: no slot for the linking organisation or a permission window
+#   (UK LLC permissions change quarterly). Proposed here: linkage.linked_by
+#   and linkage.permission {valid_from, valid_until}.
+# expected_error: 'linked_by'
+# ILLUSTRATIVE ONLY - values are placeholders.
+records:
+  - id: COHORT-A-NO2-UKLLC
+    cohort:
+      name: Example Cohort A
+      acronym: ECA
+      collection_countries: [GB]
+    exposure:
+      domain: AIR_POLLUTION
+      name: NO2
+      unit: ug/m3
+    source_data:
+      origin: CHEMICAL_TRANSPORT_MODEL
+      dataset_name: Example UK air quality model
+      dataset_version: "2024"
+      citations:
+        - doi: 10.1234/example.england
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: [GB-ENG]
+      spatial_resolution:
+        type: GRID_METRIC
+        cell_width: 1000
+        cell_height: 1000
+      temporal_coverage:
+        start: "2010"
+        end: "2020"
+      temporal_resolution: ANNUAL
+    linkage:
+      spatial_linkage_unit: GEOCODED_ADDRESS
+      operation: POINT_IN_POLYGON
+      aggregation: ANNUAL_MEAN
+      linkage_date: "2025-01-15"
+      linked_by: UK Longitudinal Linkage Collaboration
+      permission:
+        valid_from: "2025-01-01"
+        valid_until: "2025-03-31"

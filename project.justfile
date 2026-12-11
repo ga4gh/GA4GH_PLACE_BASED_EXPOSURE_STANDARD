@@ -14,3 +14,8 @@ gen-merged-schema:
 [group('model development')]
 validate +files:
   uv run linkml-validate -s {{source_schema_path}} -C ExposureLinkageCollection {{files}}
+
+# Validate the use-case examples; gap examples fail on purpose (see examples/use_cases/README.md)
+[group('model development - extended')]
+use-cases:
+  uv run linkml-validate -s {{source_schema_path}} -C ExposureLinkageCollection examples/use_cases/*.yaml
