@@ -16,11 +16,14 @@ dynamic = ["version"]
 
 dependencies = [
   "linkml-runtime >=1.9.4",
+  "linkml >=1.9.3",
 ]
+
+[project.scripts]
+ga4gh-exposure-linkage = "exposure_linkage.cli:cli"
 
 [dependency-groups]
 dev = [
-    "linkml>=1.9.3",
     "mkdocs-material>=8.2.8",
     "mkdocs-mermaid2-plugin>=1.1.1",
     "mkdocs-pymdownx-material-extras>=2.5.6",

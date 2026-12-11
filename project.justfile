@@ -13,4 +13,12 @@ gen-merged-schema:
 # Validate one or more metadata files (YAML or JSON) against the schema
 [group('model development')]
 validate +files:
-  uv run linkml-validate -s {{source_schema_path}} -C ExposureLinkageCollection {{files}}
+  uv run ga4gh-exposure-linkage validate {{files}}
+
+# Example pipeline: validate a submission, show a failing one, convert to JSON and JSON-LD
+[group('model development - extended')]
+example-pipeline: _ensure_examples_output
+  uv run ga4gh-exposure-linkage validate examples/cohort_metadata.yaml
+  -uv run ga4gh-exposure-linkage validate examples/cohort_metadata_with_errors.yaml
+  uv run ga4gh-exposure-linkage convert -t json -o examples/output/cohort_metadata.json examples/cohort_metadata.yaml
+  uv run ga4gh-exposure-linkage convert -t json-ld -o examples/output/cohort_metadata.jsonld examples/cohort_metadata.yaml

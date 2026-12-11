@@ -1,0 +1,70 @@
+# ILLUSTRATIVE ONLY - an example submission for one cohort with two linked
+# exposure variables. Values are placeholders.
+#
+#   ga4gh-exposure-linkage validate examples/cohort_metadata.yaml
+#   ga4gh-exposure-linkage convert -t json examples/cohort_metadata.yaml
+records:
+  - id: ECS-PM25-CTM
+    cohort:
+      name: Example Cohort Study
+      acronym: ECS
+      collection_countries: ["NO"]
+    exposure:
+      domain: AIR_POLLUTION
+      name: PM2.5
+      unit: ug/m3
+    source_data:
+      origin: CHEMICAL_TRANSPORT_MODEL
+      dataset_name: Example CTM
+      dataset_version: "2023"
+      citations:
+        - doi: 10.1234/example.ctm
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: ["NO"]
+      spatial_resolution:
+        type: GRID_METRIC
+        cell_width: 1000
+        cell_height: 1000
+      temporal_coverage:
+        start: "2015"
+        end: "2020"
+      temporal_resolution: ANNUAL
+    linkage:
+      spatial_linkage_unit: GEOCODED_ADDRESS
+      operation: POINT_IN_POLYGON
+      aggregation: ANNUAL_MEAN
+      linkage_date: "2022-03-01"
+  - id: ECS-NO2-LUR
+    cohort:
+      name: Example Cohort Study
+      acronym: ECS
+      collection_countries: ["NO"]
+    exposure:
+      domain: AIR_POLLUTION
+      name: NO2
+      unit: ug/m3
+    source_data:
+      origin: LAND_USE_REGRESSION
+      dataset_name: Example LUR model
+      dataset_version: "2.0"
+      citations:
+        - doi: 10.1234/example.lur
+          used_for_linkage: true
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: ["NO"]
+      spatial_resolution:
+        type: GRID_METRIC
+        cell_width: 100
+        cell_height: 100
+      temporal_coverage:
+        start: "2015"
+        end: "2015"
+      temporal_resolution: ANNUAL
+    linkage:
+      spatial_linkage_unit: GEOCODED_ADDRESS
+      operation: CIRCULAR_BUFFER
+      buffer_radii_m: [100, 300]
+      aggregation: MEAN_WITHIN_BUFFER
+      linkage_date: "2022-03-01"
