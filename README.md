@@ -104,15 +104,27 @@ an expected failure until that is fixed.
 
 ## Validating a submission
 
-Requires [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/).
+Install the `ga4gh-exposure-linkage` command (requires [uv](https://docs.astral.sh/uv/)):
 
 ```bash
-just install
-just validate my_cohort_metadata.yaml
+uv tool install git+https://github.com/ga4gh/GA4GH_PLACE_BASED_EXPOSURE_STANDARD
 ```
 
-Without `just`: `uv run linkml-validate -s src/exposure_linkage/schema/exposure_linkage.yaml -C ExposureLinkageCollection my_cohort_metadata.yaml`.
-Any JSON Schema 2020-12 validator can also use the published `exposure_linkage.schema.json`.
+```bash
+ga4gh-exposure-linkage validate my_cohort_metadata.yaml
+ga4gh-exposure-linkage convert -t json -o my_cohort_metadata.json my_cohort_metadata.yaml
+```
+
+The two subcommands are LinkML's `linkml-validate` and `linkml-convert` with the schema and
+the root class (`ExposureLinkageCollection`) built in, so all their options work
+(`--help` lists them). Validation is closed: unknown fields are errors.
+[`examples/cohort_metadata.yaml`](examples/cohort_metadata.yaml) is a valid submission,
+[`examples/cohort_metadata_with_errors.yaml`](examples/cohort_metadata_with_errors.yaml)
+shows common mistakes, and `just example-pipeline` runs both and converts the valid one to
+JSON and JSON-LD.
+
+Inside a checkout, `just validate my_cohort_metadata.yaml` does the same. Any JSON Schema
+2020-12 validator can also use the published `exposure_linkage.schema.json`.
 
 YAML pitfalls: YAML 1.1 parsers convert some unquoted values. Quote them in data files:
 

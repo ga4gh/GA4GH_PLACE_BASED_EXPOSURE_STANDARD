@@ -1,0 +1,43 @@
+# ILLUSTRATIVE ONLY - the record from cohort_metadata.yaml with four common
+# mistakes. Validation reports each of them:
+#
+#   1. collection_countries: [NO]   unquoted NO (Norway) is read as boolean false
+#   2. regions: [UK]                not an ISO 3166-1 code (use GB)
+#   3. linkage_date: 2022-03-01     unquoted date is read as a date object, not a string
+#   4. buffer_distance              not a field of the schema (use buffer_radii_m)
+#
+#   ga4gh-exposure-linkage validate examples/cohort_metadata_with_errors.yaml
+records:
+  - id: ECS-NO2-LUR
+    cohort:
+      name: Example Cohort Study
+      acronym: ECS
+      collection_countries: [NO]
+    exposure:
+      domain: AIR_POLLUTION
+      name: NO2
+      unit: ug/m3
+    source_data:
+      origin: LAND_USE_REGRESSION
+      dataset_name: Example LUR model
+      dataset_version: "2.0"
+      citations:
+        - doi: 10.1234/example.lur
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: [UK]
+      spatial_resolution:
+        type: GRID_METRIC
+        cell_width: 100
+        cell_height: 100
+      temporal_coverage:
+        start: "2015"
+        end: "2015"
+      temporal_resolution: ANNUAL
+    linkage:
+      spatial_linkage_unit: GEOCODED_ADDRESS
+      operation: CIRCULAR_BUFFER
+      buffer_radii_m: [100, 300]
+      buffer_distance: 300
+      aggregation: MEAN_WITHIN_BUFFER
+      linkage_date: 2022-03-01
