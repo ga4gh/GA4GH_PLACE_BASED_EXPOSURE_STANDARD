@@ -1,0 +1,53 @@
+# use_case: https://github.com/ga4gh/GA4GH_PLACE_BASED_EXPOSURE_STANDARD/issues/2
+# acceptance: A linkage centre can describe one exposure dataset linked to
+#   several cohorts, with a DOI per nation.
+# status: supported
+# Each cohort gets its own record and the source_data block is repeated. The
+# per-nation DOIs are listed as separate citations, but nothing says which
+# nation each DOI covers (see uc02-citation_per_nation).
+# ILLUSTRATIVE ONLY - cohorts, DOIs and values are placeholders.
+records:
+  - id: COHORT-A-NO2-UKLLC
+    cohort:
+      name: Example Cohort A
+      acronym: ECA
+      collection_countries: [GB]
+    exposure:
+      domain: AIR_POLLUTION
+      name: NO2
+      unit: ug/m3
+    source_data: &no2
+      origin: CHEMICAL_TRANSPORT_MODEL
+      dataset_name: Example UK air quality model
+      dataset_version: "2024"
+      citations:
+        - doi: 10.1234/example.england
+        - doi: 10.1234/example.scotland
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: [GB-ENG, GB-SCT]
+      spatial_resolution:
+        type: GRID_METRIC
+        cell_width: 1000
+        cell_height: 1000
+      temporal_coverage:
+        start: "2010"
+        end: "2020"
+      temporal_resolution: ANNUAL
+    linkage: &linkage
+      spatial_linkage_unit: GEOCODED_ADDRESS
+      operation: POINT_IN_POLYGON
+      aggregation: ANNUAL_MEAN
+      residential_history: FULL_HISTORY
+      linkage_date: "2025-01-15"
+  - id: COHORT-B-NO2-UKLLC
+    cohort:
+      name: Example Cohort B
+      acronym: ECB
+      collection_countries: [GB]
+    exposure:
+      domain: AIR_POLLUTION
+      name: NO2
+      unit: ug/m3
+    source_data: *no2
+    linkage: *linkage

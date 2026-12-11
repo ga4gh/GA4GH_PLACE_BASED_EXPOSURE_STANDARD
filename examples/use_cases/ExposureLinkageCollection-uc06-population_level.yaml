@@ -1,0 +1,36 @@
+# use_case: https://github.com/ga4gh/GA4GH_PLACE_BASED_EXPOSURE_STANDARD/issues/6
+# acceptance: A population-level exposure dataset (wastewater per catchment)
+#   can be described without linking it to a cohort.
+# status: gap
+# gap: cohort and linkage are required, so the schema cannot describe a
+#   dataset that is not linked to participants. Open question whether that is
+#   in scope; if so, see the dataset-centred option in uc07-linkable_cohorts.
+# expected_error: 'cohort' is a required property
+# ILLUSTRATIVE ONLY - values are placeholders.
+records:
+  - id: ONTARIO-PB-WASTEWATER
+    exposure:
+      domain: OTHER
+      domain_other: wastewater-based surveillance
+      name: Lead in wastewater influent
+      unit: ug/L
+    source_data:
+      origin: MONITORING_STATION
+      dataset_name: Example wastewater surveillance programme
+      dataset_version: "2024"
+      citations:
+        - text: Example wastewater surveillance programme, data release 2024.
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: [CA-ON]
+      spatial_resolution:
+        type: ADMINISTRATIVE_UNIT
+        admin_unit_name: wastewater treatment plant catchment
+      temporal_coverage:
+        start: "2022"
+        end: "2024"
+      temporal_resolution: WEEKLY
+    linkage:
+      spatial_linkage_unit: GEOCODED_ADDRESS
+      operation: POINT_IN_POLYGON
+      aggregation: MONTHLY_MEAN

@@ -1,0 +1,43 @@
+# use_case: https://github.com/ga4gh/GA4GH_PLACE_BASED_EXPOSURE_STANDARD/issues/1
+# acceptance: A sociodemographic variable can point to the NIH Common Data
+#   Element it implements.
+# status: gap
+# gap: no slot for a data element reference. ontology_terms takes any CURIE,
+#   but there is no declared prefix for NIH CDEs and a CDE is not an ontology
+#   term. Proposed here: exposure.data_elements (list of CURIEs).
+# expected_error: 'data_elements' was unexpected
+# ILLUSTRATIVE ONLY - the CDE identifier is a placeholder.
+records:
+  - id: MOHCCN-CIMD-RESIDENTIAL-INSTABILITY
+    cohort:
+      name: Marathon of Hope Cancer Centres Network
+      acronym: MOHCCN
+      collection_countries: [CA]
+    exposure:
+      domain: SOCIODEMOGRAPHIC
+      name: CIMD residential instability quintile
+      is_categorical: true
+      data_elements:
+        - NIHCDE:0000000
+    source_data:
+      origin: ADMINISTRATIVE_RECORD
+      dataset_name: Canadian Index of Multiple Deprivation
+      dataset_version: "2021"
+      citations:
+        - text: Statistics Canada. Canadian Index of Multiple Deprivation, 2021.
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: [CA]
+      spatial_resolution:
+        type: ADMINISTRATIVE_UNIT
+        admin_unit_name: dissemination area
+      temporal_coverage:
+        start: "2021"
+        end: "2021"
+      temporal_resolution: STATIC
+    linkage:
+      spatial_linkage_unit: OTHER_AREAL_CENTROID
+      centroid_areal_unit: postal code (6 character)
+      centroid_weighting: GEOMETRIC
+      operation: ADMINISTRATIVE_ASSIGNMENT
+      aggregation: COMPOSITE_INDEX

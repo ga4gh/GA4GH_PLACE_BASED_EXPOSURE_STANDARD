@@ -1,0 +1,44 @@
+# use_case: https://github.com/ga4gh/GA4GH_PLACE_BASED_EXPOSURE_STANDARD/issues/2
+# acceptance: When a dataset's DOIs are split by nation and resolution, each
+#   citation says which regions and resolution it covers.
+# status: gap
+# gap: Citation has no coverage slots. Proposed here: citations[].regions
+#   and citations[].spatial_resolution.
+# expected_error: 'regions'
+# ILLUSTRATIVE ONLY - DOIs and values are placeholders.
+records:
+  - id: COHORT-A-NO2-UKLLC
+    cohort:
+      name: Example Cohort A
+      acronym: ECA
+      collection_countries: [GB]
+    exposure:
+      domain: AIR_POLLUTION
+      name: NO2
+      unit: ug/m3
+    source_data:
+      origin: CHEMICAL_TRANSPORT_MODEL
+      dataset_name: Example UK air quality model
+      dataset_version: "2024"
+      citations:
+        - doi: 10.1234/example.england.1km
+          regions: [GB-ENG]
+          spatial_resolution: {type: GRID_METRIC, cell_width: 1000, cell_height: 1000}
+        - doi: 10.1234/example.scotland.1km
+          regions: [GB-SCT]
+          spatial_resolution: {type: GRID_METRIC, cell_width: 1000, cell_height: 1000}
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: [GB-ENG, GB-SCT]
+      spatial_resolution:
+        type: GRID_METRIC
+        cell_width: 1000
+        cell_height: 1000
+      temporal_coverage:
+        start: "2010"
+        end: "2020"
+      temporal_resolution: ANNUAL
+    linkage:
+      spatial_linkage_unit: GEOCODED_ADDRESS
+      operation: POINT_IN_POLYGON
+      aggregation: ANNUAL_MEAN

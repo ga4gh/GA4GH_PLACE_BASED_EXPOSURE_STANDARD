@@ -1,0 +1,47 @@
+# use_case: https://github.com/ga4gh/GA4GH_PLACE_BASED_EXPOSURE_STANDARD/issues/3
+# acceptance: A record states whether aggregate exposure results were returned
+#   to participants or the public, at what aggregation level, and with which
+#   disclosure control.
+# status: gap
+# gap: the schema describes how exposures were linked, not what was returned.
+#   Proposed here: results_returned [{audience, aggregation_level,
+#   disclosure_control, date, url}] on the record. Open question whether this
+#   belongs in a linkage metadata standard at all.
+# expected_error: 'results_returned' was unexpected
+# ILLUSTRATIVE ONLY - values are placeholders.
+records:
+  - id: ECS-PM25-CTM
+    cohort:
+      name: Example Cohort Study
+      acronym: ECS
+      collection_countries: [US]
+    exposure:
+      domain: AIR_POLLUTION
+      name: PM2.5
+      unit: ug/m3
+    source_data:
+      origin: CHEMICAL_TRANSPORT_MODEL
+      dataset_name: Example CTM
+      dataset_version: "2023"
+      citations:
+        - doi: 10.1234/example.ctm
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: [US]
+      spatial_resolution:
+        type: GRID_METRIC
+        cell_width: 1000
+        cell_height: 1000
+      temporal_coverage:
+        start: "2015"
+        end: "2020"
+      temporal_resolution: ANNUAL
+    linkage:
+      spatial_linkage_unit: GEOCODED_ADDRESS
+      operation: POINT_IN_POLYGON
+      aggregation: ANNUAL_MEAN
+    results_returned:
+      - audience: PUBLIC
+        aggregation_level: county
+        disclosure_control: cells with fewer than 11 participants suppressed
+        date: "2025-06-01"

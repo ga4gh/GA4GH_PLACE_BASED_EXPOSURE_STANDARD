@@ -1,0 +1,41 @@
+# use_case: https://github.com/ga4gh/GA4GH_PLACE_BASED_EXPOSURE_STANDARD/issues/1
+# acceptance: An area-level deprivation index linked to a clinical genomics
+#   cohort through the participant's postal code can be described.
+# status: supported
+# ILLUSTRATIVE ONLY - values are placeholders, not real PCGL / MOHCCN figures.
+records:
+  - id: MOHCCN-CIMD-RESIDENTIAL-INSTABILITY
+    cohort:
+      name: Marathon of Hope Cancer Centres Network
+      acronym: MOHCCN
+      collection_countries: [CA]
+    exposure:
+      domain: SOCIODEMOGRAPHIC
+      name: CIMD residential instability quintile
+      is_categorical: true
+    source_data:
+      origin: ADMINISTRATIVE_RECORD
+      dataset_name: Canadian Index of Multiple Deprivation
+      dataset_version: "2021"
+      citations:
+        - text: Statistics Canada. Canadian Index of Multiple Deprivation, 2021.
+          used_for_linkage: true
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: [CA]
+      spatial_resolution:
+        type: ADMINISTRATIVE_UNIT
+        admin_unit_name: dissemination area
+      temporal_coverage:
+        start: "2021"
+        end: "2021"
+      temporal_resolution: STATIC
+    linkage:
+      spatial_linkage_unit: OTHER_AREAL_CENTROID
+      centroid_areal_unit: postal code (6 character)
+      centroid_weighting: POPULATION_WEIGHTED
+      population_dataset: Census of Population 2021
+      operation: ADMINISTRATIVE_ASSIGNMENT
+      aggregation: COMPOSITE_INDEX
+      coverage_unit: PARTICIPANTS
+      residential_history: BASELINE_ONLY

@@ -1,0 +1,42 @@
+# use_case: https://github.com/ga4gh/GA4GH_PLACE_BASED_EXPOSURE_STANDARD/issues/6
+# acceptance: A heavy metal measured in wastewater per treatment-plant
+#   catchment can be linked to participants by residential address.
+# status: supported
+# Validates only with workarounds: domain OTHER (no wastewater domain), origin
+# MONITORING_STATION (no wastewater sampling origin), and the catchment
+# recorded as an ADMINISTRATIVE_UNIT although it is not one
+# (see uc06-catchment_resolution).
+# ILLUSTRATIVE ONLY - values are placeholders.
+records:
+  - id: ECS-PB-WASTEWATER
+    cohort:
+      name: Example Cohort Study
+      acronym: ECS
+      collection_countries: [CA]
+    exposure:
+      domain: OTHER
+      domain_other: wastewater-based surveillance
+      name: Lead in wastewater influent
+      ontology_terms:
+        - PUBCHEM:5352425
+      unit: ug/L
+    source_data:
+      origin: MONITORING_STATION
+      dataset_name: Example wastewater surveillance programme
+      dataset_version: "2024"
+      citations:
+        - text: Example wastewater surveillance programme, data release 2024.
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: [CA-ON]
+      spatial_resolution:
+        type: ADMINISTRATIVE_UNIT
+        admin_unit_name: wastewater treatment plant catchment
+      temporal_coverage:
+        start: "2022"
+        end: "2024"
+      temporal_resolution: WEEKLY
+    linkage:
+      spatial_linkage_unit: GEOCODED_ADDRESS
+      operation: POINT_IN_POLYGON
+      aggregation: MONTHLY_MEAN

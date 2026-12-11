@@ -1,0 +1,46 @@
+# use_case: https://github.com/ga4gh/GA4GH_PLACE_BASED_EXPOSURE_STANDARD/issues/7
+# acceptance: A dataset description lists the cohorts that may link to it,
+#   with the date each permission was checked.
+# status: gap
+# gap: the schema is cohort-centred (one record = one variable in one cohort).
+#   There is no dataset-centred view. Proposed here:
+#   source_data.linkable_cohorts [{acronym, as_of}]. An alternative is a
+#   separate top-level ExposureDataset class that records point to.
+# expected_error: 'linkable_cohorts' was unexpected
+# ILLUSTRATIVE ONLY - cohorts and values are placeholders.
+records:
+  - id: COHORT-A-NO2-UKLLC
+    cohort:
+      name: Example Cohort A
+      acronym: ECA
+      collection_countries: [GB]
+    exposure:
+      domain: AIR_POLLUTION
+      name: NO2
+      unit: ug/m3
+    source_data:
+      origin: CHEMICAL_TRANSPORT_MODEL
+      dataset_name: Example UK air quality model
+      dataset_version: "2024"
+      citations:
+        - doi: 10.1234/example.england
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: [GB-ENG]
+      spatial_resolution:
+        type: GRID_METRIC
+        cell_width: 1000
+        cell_height: 1000
+      temporal_coverage:
+        start: "2010"
+        end: "2020"
+      temporal_resolution: ANNUAL
+      linkable_cohorts:
+        - acronym: ECA
+          as_of: "2025-01-01"
+        - acronym: ECB
+          as_of: "2025-01-01"
+    linkage:
+      spatial_linkage_unit: GEOCODED_ADDRESS
+      operation: POINT_IN_POLYGON
+      aggregation: ANNUAL_MEAN
