@@ -1,6 +1,7 @@
 # ILLUSTRATIVE ONLY - values are placeholders, not real UKB/ELAPSE figures.
 # Covers: GRID_METRIC resolution, CIRCULAR_BUFFER with several radii,
-# geocoded address linkage, validation metrics with and without units.
+# geocoded address linkage, validation metrics with and without units, a DOI
+# with the doi: prefix, temporal and spatial aggregation together.
 records:
   - id: UKB-NO2-LUR-EXAMPLE
     cohort:
@@ -18,7 +19,7 @@ records:
       dataset_name: Example LUR model
       dataset_version: "2.0"
       citations:
-        - doi: 10.1234/example.lur
+        - doi: doi:10.1234/example.lur
           used_for_linkage: true
       geographic_coverage:
         scope: COUNTRIES_OR_REGIONS
@@ -49,10 +50,10 @@ records:
       buffer_radii_m: [100, 300, 1000]
       geocoding_precision: BUILDING
       geocoder: Example geocoder 2020-03
-      aggregation: MEAN_WITHIN_BUFFER
+      aggregation: [ANNUAL_MEAN, MEAN_WITHIN_CIRCULAR_BUFFER]
       participant_coverage_pct: 97
       coverage_unit: PARTICIPANTS
-      exposure_window: YEAR_BEFORE_RECRUITMENT
+      exposure_window: [YEAR_BEFORE_RECRUITMENT]
       residential_history: BASELINE_ONLY
       linkage_date: "2021-06-01"
     creators:

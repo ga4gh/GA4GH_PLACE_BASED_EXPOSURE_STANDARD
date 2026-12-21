@@ -1,7 +1,6 @@
 # INVALID - derived from valid/ExposureLinkageCollection-minimal_core.yaml
-# with exactly one error: ongoing = true requires last_updated. NOT YET ENFORCED: gen-json-schema compiles the
-# boolean precondition to const "true" (a string), so the rule never fires..
-# expected_error: 'last_updated' is a required property
+# with exactly one error: KERNEL_DENSITY_WEIGHTED requires kernel_grid_resolution_m.
+# expected_error: 'kernel_grid_resolution_m' is a required property
 records:
   - id: MIN-PM25-EXAMPLE
     cohort:
@@ -12,6 +11,7 @@ records:
     exposure:
       domain: AIR_POLLUTION
       name: PM2.5
+      unit: ug/m3
     source_data:
       origin: CHEMICAL_TRANSPORT_MODEL
       dataset_name: Example CTM
@@ -26,9 +26,11 @@ records:
         type: POINT_ADDRESS
       temporal_coverage:
         start: '2015'
-        ongoing: true
+        end: '2020'
       temporal_resolution: ANNUAL
     linkage:
       spatial_linkage_unit: GEOCODED_ADDRESS
-      operation: POINT_IN_POLYGON
-      aggregation: ANNUAL_MEAN
+      operation: KERNEL_DENSITY_WEIGHTED
+      aggregation:
+        - ANNUAL_MEAN
+      kernel_bandwidth_m: 500

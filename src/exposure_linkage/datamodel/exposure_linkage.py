@@ -94,6 +94,14 @@ class PartialDate(String):
     type_model_uri = EXPO.PartialDate
 
 
+class PartialDateOrOngoing(String):
+    """ ISO 8601 YYYY, YYYY-MM or YYYY-MM-DD, or Ongoing. """
+    type_class_uri = XSD["string"]
+    type_class_curie = "xsd:string"
+    type_name = "PartialDateOrOngoing"
+    type_model_uri = EXPO.PartialDateOrOngoing
+
+
 class CURIE(Uriorcurie):
     """ Compact identifier, e.g. INCHIKEY:..., ENVO:..., MESH:... """
     type_class_uri = XSD["anyURI"]
@@ -182,9 +190,7 @@ class ExposureLinkageRecord(YAMLRoot):
         if not isinstance(self.linkage, Linkage):
             self.linkage = Linkage(**as_dict(self.linkage))
 
-        if not isinstance(self.creators, list):
-            self.creators = [self.creators] if self.creators is not None else []
-        self.creators = [v if isinstance(v, Person) else Person(**as_dict(v)) for v in self.creators]
+        self._normalize_inlined_as_list(slot_name="creators", slot_type=Person, key_name="email", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -192,7 +198,7 @@ class ExposureLinkageRecord(YAMLRoot):
 @dataclass(repr=False)
 class Cohort(YAMLRoot):
     """
-    CSV: Cohort / Study Name; Country of Participant Data Collection
+    The cohort or study that collected or linked this exposure data.
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -227,9 +233,6 @@ class Cohort(YAMLRoot):
 
 @dataclass(repr=False)
 class ExposureVariable(YAMLRoot):
-    """
-    CSV: Exposure Domain; Exposure Variable Name; Ontology Term ID; Unit
-    """
     _inherited_slots: ClassVar[list[str]] = []
 
     class_class_uri: ClassVar[URIRef] = EXPO["ExposureVariable"]
@@ -239,10 +242,9 @@ class ExposureVariable(YAMLRoot):
 
     domain: Union[str, "ExposureDomainEnum"] = None
     name: str = None
+    unit: Union[str, UcumCode] = None
     domain_other: Optional[str] = None
     ontology_terms: Optional[Union[Union[str, CURIE], list[Union[str, CURIE]]]] = empty_list()
-    unit: Optional[Union[str, UcumCode]] = None
-    is_categorical: Optional[Union[bool, Bool]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.domain):
@@ -255,18 +257,17 @@ class ExposureVariable(YAMLRoot):
         if not isinstance(self.name, str):
             self.name = str(self.name)
 
+        if self._is_empty(self.unit):
+            self.MissingRequiredField("unit")
+        if not isinstance(self.unit, UcumCode):
+            self.unit = UcumCode(self.unit)
+
         if self.domain_other is not None and not isinstance(self.domain_other, str):
             self.domain_other = str(self.domain_other)
 
         if not isinstance(self.ontology_terms, list):
             self.ontology_terms = [self.ontology_terms] if self.ontology_terms is not None else []
         self.ontology_terms = [v if isinstance(v, CURIE) else CURIE(v) for v in self.ontology_terms]
-
-        if self.unit is not None and not isinstance(self.unit, UcumCode):
-            self.unit = UcumCode(self.unit)
-
-        if self.is_categorical is not None and not isinstance(self.is_categorical, Bool):
-            self.is_categorical = Bool(self.is_categorical)
 
         super().__post_init__(**kwargs)
 
@@ -291,6 +292,9 @@ class SourceDataset(YAMLRoot):
     spatial_resolution: Union[dict, "SpatialResolution"] = None
     temporal_coverage: Union[dict, "TemporalCoverage"] = None
     temporal_resolution: Union[str, "TemporalResolutionEnum"] = None
+    origin_other: Optional[str] = None
+    dataset_version_date: Optional[Union[str, PartialDate]] = None
+    temporal_resolution_other: Optional[str] = None
     update_frequency: Optional[str] = None
     validation_metrics: Optional[Union[Union[dict, "ValidationMetric"], list[Union[dict, "ValidationMetric"]]]] = empty_list()
     validation_reported: Optional[Union[bool, Bool]] = None
@@ -337,6 +341,15 @@ class SourceDataset(YAMLRoot):
             self.MissingRequiredField("temporal_resolution")
         if not isinstance(self.temporal_resolution, TemporalResolutionEnum):
             self.temporal_resolution = TemporalResolutionEnum(self.temporal_resolution)
+
+        if self.origin_other is not None and not isinstance(self.origin_other, str):
+            self.origin_other = str(self.origin_other)
+
+        if self.dataset_version_date is not None and not isinstance(self.dataset_version_date, PartialDate):
+            self.dataset_version_date = PartialDate(self.dataset_version_date)
+
+        if self.temporal_resolution_other is not None and not isinstance(self.temporal_resolution_other, str):
+            self.temporal_resolution_other = str(self.temporal_resolution_other)
 
         if self.update_frequency is not None and not isinstance(self.update_frequency, str):
             self.update_frequency = str(self.update_frequency)
@@ -461,8 +474,7 @@ class TemporalCoverage(YAMLRoot):
     class_model_uri: ClassVar[URIRef] = EXPO.TemporalCoverage
 
     start: Union[str, PartialDate] = None
-    end: Optional[Union[str, PartialDate]] = None
-    ongoing: Optional[Union[bool, Bool]] = None
+    end: Union[str, PartialDateOrOngoing] = None
     last_updated: Optional[Union[str, PartialDate]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
@@ -471,11 +483,10 @@ class TemporalCoverage(YAMLRoot):
         if not isinstance(self.start, PartialDate):
             self.start = PartialDate(self.start)
 
-        if self.end is not None and not isinstance(self.end, PartialDate):
-            self.end = PartialDate(self.end)
-
-        if self.ongoing is not None and not isinstance(self.ongoing, Bool):
-            self.ongoing = Bool(self.ongoing)
+        if self._is_empty(self.end):
+            self.MissingRequiredField("end")
+        if not isinstance(self.end, PartialDateOrOngoing):
+            self.end = PartialDateOrOngoing(self.end)
 
         if self.last_updated is not None and not isinstance(self.last_updated, PartialDate):
             self.last_updated = PartialDate(self.last_updated)
@@ -494,6 +505,7 @@ class ValidationMetric(YAMLRoot):
 
     metric: Union[str, "ValidationMetricEnum"] = None
     value: float = None
+    metric_other: Optional[str] = None
     validation_design: Optional[Union[str, "ValidationDesignEnum"]] = None
     unit: Optional[Union[str, UcumCode]] = None
 
@@ -507,6 +519,9 @@ class ValidationMetric(YAMLRoot):
             self.MissingRequiredField("value")
         if not isinstance(self.value, float):
             self.value = float(self.value)
+
+        if self.metric_other is not None and not isinstance(self.metric_other, str):
+            self.metric_other = str(self.metric_other)
 
         if self.validation_design is not None and not isinstance(self.validation_design, ValidationDesignEnum):
             self.validation_design = ValidationDesignEnum(self.validation_design)
@@ -527,6 +542,7 @@ class Uncertainty(YAMLRoot):
     class_model_uri: ClassVar[URIRef] = EXPO.Uncertainty
 
     type: Union[str, "UncertaintyTypeEnum"] = None
+    type_other: Optional[str] = None
     value: Optional[float] = None
     lower: Optional[float] = None
     upper: Optional[float] = None
@@ -538,6 +554,9 @@ class Uncertainty(YAMLRoot):
             self.MissingRequiredField("type")
         if not isinstance(self.type, UncertaintyTypeEnum):
             self.type = UncertaintyTypeEnum(self.type)
+
+        if self.type_other is not None and not isinstance(self.type_other, str):
+            self.type_other = str(self.type_other)
 
         if self.value is not None and not isinstance(self.value, float):
             self.value = float(self.value)
@@ -571,7 +590,7 @@ class Linkage(YAMLRoot):
 
     spatial_linkage_unit: Union[str, "SpatialLinkageUnitEnum"] = None
     operation: Union[str, "LinkageOperationEnum"] = None
-    aggregation: Union[str, "AggregationEnum"] = None
+    aggregation: Union[Union[str, "AggregationEnum"], list[Union[str, "AggregationEnum"]]] = None
     centroid_weighting: Optional[Union[str, "CentroidWeightingEnum"]] = None
     centroid_areal_unit: Optional[str] = None
     population_dataset: Optional[str] = None
@@ -583,16 +602,23 @@ class Linkage(YAMLRoot):
     kernel_bandwidth_m: Optional[float] = None
     kernel_grid_resolution_m: Optional[float] = None
     geocoding_precision: Optional[Union[str, "GeocodingPrecisionEnum"]] = None
+    geocoding_precision_other: Optional[str] = None
     geocoding_mixed_breakdown: Optional[str] = None
     geocoder: Optional[str] = None
-    aggregation_n: Optional[int] = None
+    aggregation_other: Optional[str] = None
+    aggregation_years: Optional[int] = None
+    aggregation_percentile: Optional[int] = None
     participant_coverage_pct: Optional[float] = None
     coverage_unit: Optional[Union[str, "CoverageUnitEnum"]] = None
+    coverage_assessed: Optional[Union[bool, Bool]] = None
     study_area_coverage_pct: Optional[float] = None
-    exposure_window: Optional[Union[str, "ExposureWindowEnum"]] = None
+    exposure_window: Optional[Union[Union[str, "ExposureWindowEnum"], list[Union[str, "ExposureWindowEnum"]]]] = empty_list()
+    exposure_window_other: Optional[str] = None
     exposure_window_years: Optional[int] = None
+    trimesters: Optional[Union[Union[str, "TrimesterEnum"], list[Union[str, "TrimesterEnum"]]]] = empty_list()
     exposure_window_detail: Optional[str] = None
     residential_history: Optional[Union[str, "ResidentialHistoryEnum"]] = None
+    residential_history_other: Optional[str] = None
     residential_history_detail: Optional[str] = None
     linkage_date: Optional[Union[str, XSDDate]] = None
     relinkages: Optional[Union[Union[dict, "Relinkage"], list[Union[dict, "Relinkage"]]]] = empty_list()
@@ -610,8 +636,9 @@ class Linkage(YAMLRoot):
 
         if self._is_empty(self.aggregation):
             self.MissingRequiredField("aggregation")
-        if not isinstance(self.aggregation, AggregationEnum):
-            self.aggregation = AggregationEnum(self.aggregation)
+        if not isinstance(self.aggregation, list):
+            self.aggregation = [self.aggregation] if self.aggregation is not None else []
+        self.aggregation = [v if isinstance(v, AggregationEnum) else AggregationEnum(v) for v in self.aggregation]
 
         if self.centroid_weighting is not None and not isinstance(self.centroid_weighting, CentroidWeightingEnum):
             self.centroid_weighting = CentroidWeightingEnum(self.centroid_weighting)
@@ -647,14 +674,23 @@ class Linkage(YAMLRoot):
         if self.geocoding_precision is not None and not isinstance(self.geocoding_precision, GeocodingPrecisionEnum):
             self.geocoding_precision = GeocodingPrecisionEnum(self.geocoding_precision)
 
+        if self.geocoding_precision_other is not None and not isinstance(self.geocoding_precision_other, str):
+            self.geocoding_precision_other = str(self.geocoding_precision_other)
+
         if self.geocoding_mixed_breakdown is not None and not isinstance(self.geocoding_mixed_breakdown, str):
             self.geocoding_mixed_breakdown = str(self.geocoding_mixed_breakdown)
 
         if self.geocoder is not None and not isinstance(self.geocoder, str):
             self.geocoder = str(self.geocoder)
 
-        if self.aggregation_n is not None and not isinstance(self.aggregation_n, int):
-            self.aggregation_n = int(self.aggregation_n)
+        if self.aggregation_other is not None and not isinstance(self.aggregation_other, str):
+            self.aggregation_other = str(self.aggregation_other)
+
+        if self.aggregation_years is not None and not isinstance(self.aggregation_years, int):
+            self.aggregation_years = int(self.aggregation_years)
+
+        if self.aggregation_percentile is not None and not isinstance(self.aggregation_percentile, int):
+            self.aggregation_percentile = int(self.aggregation_percentile)
 
         if self.participant_coverage_pct is not None and not isinstance(self.participant_coverage_pct, float):
             self.participant_coverage_pct = float(self.participant_coverage_pct)
@@ -662,20 +698,34 @@ class Linkage(YAMLRoot):
         if self.coverage_unit is not None and not isinstance(self.coverage_unit, CoverageUnitEnum):
             self.coverage_unit = CoverageUnitEnum(self.coverage_unit)
 
+        if self.coverage_assessed is not None and not isinstance(self.coverage_assessed, Bool):
+            self.coverage_assessed = Bool(self.coverage_assessed)
+
         if self.study_area_coverage_pct is not None and not isinstance(self.study_area_coverage_pct, float):
             self.study_area_coverage_pct = float(self.study_area_coverage_pct)
 
-        if self.exposure_window is not None and not isinstance(self.exposure_window, ExposureWindowEnum):
-            self.exposure_window = ExposureWindowEnum(self.exposure_window)
+        if not isinstance(self.exposure_window, list):
+            self.exposure_window = [self.exposure_window] if self.exposure_window is not None else []
+        self.exposure_window = [v if isinstance(v, ExposureWindowEnum) else ExposureWindowEnum(v) for v in self.exposure_window]
+
+        if self.exposure_window_other is not None and not isinstance(self.exposure_window_other, str):
+            self.exposure_window_other = str(self.exposure_window_other)
 
         if self.exposure_window_years is not None and not isinstance(self.exposure_window_years, int):
             self.exposure_window_years = int(self.exposure_window_years)
+
+        if not isinstance(self.trimesters, list):
+            self.trimesters = [self.trimesters] if self.trimesters is not None else []
+        self.trimesters = [v if isinstance(v, TrimesterEnum) else TrimesterEnum(v) for v in self.trimesters]
 
         if self.exposure_window_detail is not None and not isinstance(self.exposure_window_detail, str):
             self.exposure_window_detail = str(self.exposure_window_detail)
 
         if self.residential_history is not None and not isinstance(self.residential_history, ResidentialHistoryEnum):
             self.residential_history = ResidentialHistoryEnum(self.residential_history)
+
+        if self.residential_history_other is not None and not isinstance(self.residential_history_other, str):
+            self.residential_history_other = str(self.residential_history_other)
 
         if self.residential_history_detail is not None and not isinstance(self.residential_history_detail, str):
             self.residential_history_detail = str(self.residential_history_detail)
@@ -717,7 +767,7 @@ class Relinkage(YAMLRoot):
 @dataclass(repr=False)
 class Person(YAMLRoot):
     """
-    CSV: Creator(s)
+    A researcher involved; the spreadsheet asks for the senior investigator's contact email.
     """
     _inherited_slots: ClassVar[list[str]] = []
 
@@ -726,17 +776,19 @@ class Person(YAMLRoot):
     class_name: ClassVar[str] = "Person"
     class_model_uri: ClassVar[URIRef] = EXPO.Person
 
+    email: str = None
     name: Optional[str] = None
-    email: Optional[str] = None
     orcid: Optional[Union[str, CURIE]] = None
     role: Optional[str] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
+        if self._is_empty(self.email):
+            self.MissingRequiredField("email")
+        if not isinstance(self.email, str):
+            self.email = str(self.email)
+
         if self.name is not None and not isinstance(self.name, str):
             self.name = str(self.name)
-
-        if self.email is not None and not isinstance(self.email, str):
-            self.email = str(self.email)
 
         if self.orcid is not None and not isinstance(self.orcid, CURIE):
             self.orcid = CURIE(self.orcid)
@@ -1020,7 +1072,9 @@ class ExposureDomainEnum(EnumDefinitionImpl):
     LIGHT_POLLUTION = PermissibleValue(text="LIGHT_POLLUTION")
     BIODIVERSITY = PermissibleValue(text="BIODIVERSITY")
     INDOOR_HOME_ENVIRONMENT = PermissibleValue(text="INDOOR_HOME_ENVIRONMENT")
-    OTHER = PermissibleValue(text="OTHER")
+    OTHER = PermissibleValue(
+        text="OTHER",
+        description="Other (specify in domain_other).")
 
     _defn = EnumDefinition(
         name="ExposureDomainEnum",
@@ -1028,17 +1082,29 @@ class ExposureDomainEnum(EnumDefinitionImpl):
 
 class DataOriginEnum(EnumDefinitionImpl):
 
-    MONITORING_STATION = PermissibleValue(text="MONITORING_STATION")
+    MONITORING_STATION = PermissibleValue(
+        text="MONITORING_STATION",
+        description="Monitoring station (direct measurement)")
     LAND_USE_REGRESSION = PermissibleValue(text="LAND_USE_REGRESSION")
-    CHEMICAL_TRANSPORT_MODEL = PermissibleValue(text="CHEMICAL_TRANSPORT_MODEL")
+    CHEMICAL_TRANSPORT_MODEL = PermissibleValue(
+        text="CHEMICAL_TRANSPORT_MODEL",
+        description="Chemical Transport Model (CTM/dispersion)")
     SATELLITE_DERIVED = PermissibleValue(text="SATELLITE_DERIVED")
-    PERSONAL_MONITOR = PermissibleValue(text="PERSONAL_MONITOR")
-    QUESTIONNAIRE = PermissibleValue(text="QUESTIONNAIRE")
-    ADMINISTRATIVE_RECORD = PermissibleValue(text="ADMINISTRATIVE_RECORD")
+    PERSONAL_MONITOR = PermissibleValue(
+        text="PERSONAL_MONITOR",
+        description="Personal monitor / wearable")
+    QUESTIONNAIRE = PermissibleValue(
+        text="QUESTIONNAIRE",
+        description="""Questionnaire / self-report. No separate linkage step, so the linkage fields can be NOT_APPLICABLE.""")
+    ADMINISTRATIVE_RECORD = PermissibleValue(
+        text="ADMINISTRATIVE_RECORD",
+        description="Administrative record / registry linkage")
     REANALYSIS = PermissibleValue(
         text="REANALYSIS",
-        description="Added - ERA5-type products were otherwise unclassifiable.")
-    OTHER = PermissibleValue(text="OTHER")
+        description="Reanalysis products such as ERA5.")
+    OTHER = PermissibleValue(
+        text="OTHER",
+        description="Other (specify in origin_other).")
 
     _defn = EnumDefinition(
         name="DataOriginEnum",
@@ -1076,9 +1142,18 @@ class TemporalResolutionEnum(EnumDefinitionImpl):
     SEASONAL = PermissibleValue(text="SEASONAL")
     ANNUAL = PermissibleValue(text="ANNUAL")
     MULTI_YEAR_AVERAGE = PermissibleValue(text="MULTI_YEAR_AVERAGE")
-    EVENT_BASED = PermissibleValue(text="EVENT_BASED")
-    STATIC = PermissibleValue(text="STATIC")
-    PERIODIC_UPDATE = PermissibleValue(text="PERIODIC_UPDATE")
+    EVENT_BASED = PermissibleValue(
+        text="EVENT_BASED",
+        description="Event-based (irregular)")
+    STATIC = PermissibleValue(
+        text="STATIC",
+        description="Static (single reference year, does not change)")
+    PERIODIC_UPDATE = PermissibleValue(
+        text="PERIODIC_UPDATE",
+        description="Periodic update (specify in update_frequency).")
+    OTHER = PermissibleValue(
+        text="OTHER",
+        description="Other (specify in temporal_resolution_other).")
 
     _defn = EnumDefinition(
         name="TemporalResolutionEnum",
@@ -1088,10 +1163,19 @@ class ValidationMetricEnum(EnumDefinitionImpl):
 
     R2 = PermissibleValue(text="R2")
     RMSE = PermissibleValue(text="RMSE")
-    NRMSE_PCT = PermissibleValue(text="NRMSE_PCT")
+    NRMSE_PCT = PermissibleValue(
+        text="NRMSE_PCT",
+        description="Normalized RMSE (NRMSE), in %.")
     MEAN_BIAS = PermissibleValue(text="MEAN_BIAS")
-    RELATIVE_BIAS_PCT = PermissibleValue(text="RELATIVE_BIAS_PCT")
-    PEARSON_R = PermissibleValue(text="PEARSON_R")
+    RELATIVE_BIAS_PCT = PermissibleValue(
+        text="RELATIVE_BIAS_PCT",
+        description="Relative bias, in %.")
+    PEARSON_R = PermissibleValue(
+        text="PEARSON_R",
+        description="Correlation with ground-based monitors (r).")
+    OTHER = PermissibleValue(
+        text="OTHER",
+        description="Other (specify in metric_other).")
 
     _defn = EnumDefinition(
         name="ValidationMetricEnum",
@@ -1112,10 +1196,19 @@ class ValidationDesignEnum(EnumDefinitionImpl):
 class UncertaintyTypeEnum(EnumDefinitionImpl):
 
     NOT_AVAILABLE = PermissibleValue(text="NOT_AVAILABLE")
-    SD_PER_UNIT = PermissibleValue(text="SD_PER_UNIT")
-    PREDICTION_INTERVAL_95 = PermissibleValue(text="PREDICTION_INTERVAL_95")
+    SD_PER_UNIT = PermissibleValue(
+        text="SD_PER_UNIT",
+        description="SD per grid cell / prediction unit.")
+    PREDICTION_INTERVAL_95 = PermissibleValue(
+        text="PREDICTION_INTERVAL_95",
+        description="95% prediction interval per grid cell / prediction unit.")
     FULL_PREDICTIVE_DISTRIBUTION = PermissibleValue(text="FULL_PREDICTIVE_DISTRIBUTION")
-    MODEL_LEVEL_RMSE_ONLY = PermissibleValue(text="MODEL_LEVEL_RMSE_ONLY")
+    MODEL_LEVEL_RMSE_ONLY = PermissibleValue(
+        text="MODEL_LEVEL_RMSE_ONLY",
+        description="Model-level RMSE only (see validation_metrics).")
+    OTHER = PermissibleValue(
+        text="OTHER",
+        description="Other (specify in type_other).")
 
     _defn = EnumDefinition(
         name="UncertaintyTypeEnum",
@@ -1123,14 +1216,34 @@ class UncertaintyTypeEnum(EnumDefinitionImpl):
 
 class SpatialLinkageUnitEnum(EnumDefinitionImpl):
 
-    GEOCODED_ADDRESS = PermissibleValue(text="GEOCODED_ADDRESS")
-    GPS_COORDINATE = PermissibleValue(text="GPS_COORDINATE")
-    POSTCODE_CENTROID = PermissibleValue(text="POSTCODE_CENTROID")
-    CENSUS_TRACT_CENTROID = PermissibleValue(text="CENSUS_TRACT_CENTROID")
-    LSOA_CENTROID = PermissibleValue(text="LSOA_CENTROID")
-    MUNICIPALITY_CENTROID = PermissibleValue(text="MUNICIPALITY_CENTROID")
-    OTHER_AREAL_CENTROID = PermissibleValue(text="OTHER_AREAL_CENTROID")
+    GEOCODED_ADDRESS = PermissibleValue(
+        text="GEOCODED_ADDRESS",
+        description="Individual geocoded address point")
+    GPS_COORDINATE = PermissibleValue(
+        text="GPS_COORDINATE",
+        description="GPS coordinate (individual)")
+    POSTCODE_CENTROID = PermissibleValue(
+        text="POSTCODE_CENTROID",
+        description="Postcode / ZIP code centroid")
+    CENSUS_TRACT_CENTROID = PermissibleValue(
+        text="CENSUS_TRACT_CENTROID",
+        description="Census tract / DA centroid")
+    LSOA_CENTROID = PermissibleValue(
+        text="LSOA_CENTROID",
+        description="LSOA / SOA centroid")
+    MUNICIPALITY_CENTROID = PermissibleValue(
+        text="MUNICIPALITY_CENTROID",
+        description="Municipality / district centroid")
+    POPULATION_WEIGHTED_CENTROID = PermissibleValue(
+        text="POPULATION_WEIGHTED_CENTROID",
+        description="Population-weighted centroid of another areal unit.")
+    AREA_WEIGHTED_CENTROID = PermissibleValue(
+        text="AREA_WEIGHTED_CENTROID",
+        description="Area-weighted centroid of another areal unit.")
     GRID_CELL_CONTAINING_ADDRESS = PermissibleValue(text="GRID_CELL_CONTAINING_ADDRESS")
+    NOT_APPLICABLE = PermissibleValue(
+        text="NOT_APPLICABLE",
+        description="Questionnaire / self-report data, no linkage step.")
 
     _defn = EnumDefinition(
         name="SpatialLinkageUnitEnum",
@@ -1140,7 +1253,6 @@ class CentroidWeightingEnum(EnumDefinitionImpl):
 
     GEOMETRIC = PermissibleValue(text="GEOMETRIC")
     POPULATION_WEIGHTED = PermissibleValue(text="POPULATION_WEIGHTED")
-    AREA_WEIGHTED = PermissibleValue(text="AREA_WEIGHTED")
 
     _defn = EnumDefinition(
         name="CentroidWeightingEnum",
@@ -1148,14 +1260,23 @@ class CentroidWeightingEnum(EnumDefinitionImpl):
 
 class LinkageOperationEnum(EnumDefinitionImpl):
 
-    POINT_IN_POLYGON = PermissibleValue(text="POINT_IN_POLYGON")
+    POINT_IN_POLYGON = PermissibleValue(
+        text="POINT_IN_POLYGON",
+        description="Value at address point or centroid")
     CIRCULAR_BUFFER = PermissibleValue(text="CIRCULAR_BUFFER")
     NETWORK_BUFFER = PermissibleValue(text="NETWORK_BUFFER")
-    NEAREST_FEATURE = PermissibleValue(text="NEAREST_FEATURE")
+    NEAREST_FEATURE = PermissibleValue(
+        text="NEAREST_FEATURE",
+        description="Nearest feature / nearest neighbour")
     AREAL_INTERPOLATION = PermissibleValue(text="AREAL_INTERPOLATION")
     INTERSECTION = PermissibleValue(text="INTERSECTION")
     KERNEL_DENSITY_WEIGHTED = PermissibleValue(text="KERNEL_DENSITY_WEIGHTED")
-    ADMINISTRATIVE_ASSIGNMENT = PermissibleValue(text="ADMINISTRATIVE_ASSIGNMENT")
+    ADMINISTRATIVE_ASSIGNMENT = PermissibleValue(
+        text="ADMINISTRATIVE_ASSIGNMENT",
+        description="Administrative unit assignment (no geocoding)")
+    NOT_APPLICABLE = PermissibleValue(
+        text="NOT_APPLICABLE",
+        description="Questionnaire / self-report data, no linkage step.")
 
     _defn = EnumDefinition(
         name="LinkageOperationEnum",
@@ -1189,8 +1310,15 @@ class GeocodingPrecisionEnum(EnumDefinitionImpl):
     CENSUS_UNIT_CENTROID = PermissibleValue(
         text="CENSUS_UNIT_CENTROID",
         description="> 500 m")
-    MIXED = PermissibleValue(text="MIXED")
-    UNKNOWN = PermissibleValue(text="UNKNOWN")
+    MIXED = PermissibleValue(
+        text="MIXED",
+        description="Mixed (specify % at each level in geocoding_mixed_breakdown).")
+    UNKNOWN = PermissibleValue(
+        text="UNKNOWN",
+        description="Not assessed / unknown")
+    OTHER = PermissibleValue(
+        text="OTHER",
+        description="Other (specify in geocoding_precision_other).")
 
     _defn = EnumDefinition(
         name="GeocodingPrecisionEnum",
@@ -1207,17 +1335,41 @@ class AggregationEnum(EnumDefinitionImpl):
     WARM_SEASON_MEAN = PermissibleValue(text="WARM_SEASON_MEAN")
     COLD_SEASON_MEAN = PermissibleValue(text="COLD_SEASON_MEAN")
     NIGHT_TIME_MEAN = PermissibleValue(text="NIGHT_TIME_MEAN")
-    MULTI_YEAR_MEAN = PermissibleValue(text="MULTI_YEAR_MEAN")
+    MULTI_YEAR_MEAN = PermissibleValue(
+        text="MULTI_YEAR_MEAN",
+        description="Multi-year mean (specify N in aggregation_years).")
     CUMULATIVE_SUM = PermissibleValue(text="CUMULATIVE_SUM")
-    PERCENTILE = PermissibleValue(text="PERCENTILE")
-    PRESENCE_ABSENCE = PermissibleValue(text="PRESENCE_ABSENCE")
-    DISTANCE_TO_NEAREST = PermissibleValue(text="DISTANCE_TO_NEAREST")
+    PERCENTILE = PermissibleValue(
+        text="PERCENTILE",
+        description="Nth percentile (specify N in aggregation_percentile).")
+    PRESENCE_ABSENCE = PermissibleValue(
+        text="PRESENCE_ABSENCE",
+        description="Presence/absence (binary)")
+    DISTANCE_TO_NEAREST = PermissibleValue(
+        text="DISTANCE_TO_NEAREST",
+        description="Distance (nearest feature)")
     COUNT_WITHIN_BUFFER = PermissibleValue(text="COUNT_WITHIN_BUFFER")
-    MEAN_WITHIN_BUFFER = PermissibleValue(
-        text="MEAN_WITHIN_BUFFER",
-        description="Buffer geometry lives in linkage.operation - not duplicated here.")
-    COMPOSITE_INDEX = PermissibleValue(text="COMPOSITE_INDEX")
-    RAW_TIME_SERIES = PermissibleValue(text="RAW_TIME_SERIES")
+    COMPOSITE_INDEX = PermissibleValue(
+        text="COMPOSITE_INDEX",
+        description="Index score (composite)")
+    RAW_TIME_SERIES = PermissibleValue(
+        text="RAW_TIME_SERIES",
+        description="Raw time series (no aggregation)")
+    MEAN_WITHIN_CIRCULAR_BUFFER = PermissibleValue(
+        text="MEAN_WITHIN_CIRCULAR_BUFFER",
+        description="Mean within circular buffer (radius in buffer_radii_m).")
+    MEAN_WITHIN_NETWORK_BUFFER = PermissibleValue(
+        text="MEAN_WITHIN_NETWORK_BUFFER",
+        description="""Mean within network buffer (mode and distance in network_mode, network_distance_m or network_time_min).""")
+    KERNEL_DENSITY_WEIGHTED_AVERAGE = PermissibleValue(
+        text="KERNEL_DENSITY_WEIGHTED_AVERAGE",
+        description="""Kernel density weighted average (bandwidth and grid resolution in kernel_bandwidth_m and kernel_grid_resolution_m).""")
+    OTHER = PermissibleValue(
+        text="OTHER",
+        description="Other (specify in aggregation_other).")
+    NOT_APPLICABLE = PermissibleValue(
+        text="NOT_APPLICABLE",
+        description="Questionnaire / self-report data, no linkage step.")
 
     _defn = EnumDefinition(
         name="AggregationEnum",
@@ -1238,27 +1390,63 @@ class CoverageUnitEnum(EnumDefinitionImpl):
 class ExposureWindowEnum(EnumDefinitionImpl):
 
     YEAR_BEFORE_RECRUITMENT = PermissibleValue(text="YEAR_BEFORE_RECRUITMENT")
-    N_YEARS_BEFORE_INDEX = PermissibleValue(text="N_YEARS_BEFORE_INDEX")
-    PRENATAL = PermissibleValue(text="PRENATAL")
+    N_YEARS_BEFORE_INDEX = PermissibleValue(
+        text="N_YEARS_BEFORE_INDEX",
+        description="N-year average prior to index date (specify N in exposure_window_years).")
+    PRENATAL = PermissibleValue(
+        text="PRENATAL",
+        description="Prenatal (specify trimesters).")
     PERICONCEPTION = PermissibleValue(text="PERICONCEPTION")
-    INFANCY = PermissibleValue(text="INFANCY")
-    EARLY_CHILDHOOD = PermissibleValue(text="EARLY_CHILDHOOD")
+    INFANCY = PermissibleValue(
+        text="INFANCY",
+        description="Infancy (0-1 year)")
+    EARLY_CHILDHOOD = PermissibleValue(
+        text="EARLY_CHILDHOOD",
+        description="Early childhood (0-5 years)")
     ADOLESCENCE = PermissibleValue(text="ADOLESCENCE")
     LIFETIME_CUMULATIVE = PermissibleValue(text="LIFETIME_CUMULATIVE")
-    TIME_VARYING_ANNUAL = PermissibleValue(text="TIME_VARYING_ANNUAL")
-    CRITICAL_WINDOW = PermissibleValue(text="CRITICAL_WINDOW")
+    TIME_VARYING_ANNUAL = PermissibleValue(
+        text="TIME_VARYING_ANNUAL",
+        description="Time-varying: annual estimates across follow-up period")
+    CRITICAL_WINDOW = PermissibleValue(
+        text="CRITICAL_WINDOW",
+        description="Critical window (specify age range or stage in exposure_window_detail).")
+    OTHER = PermissibleValue(
+        text="OTHER",
+        description="Other (specify in exposure_window_other).")
 
     _defn = EnumDefinition(
         name="ExposureWindowEnum",
     )
 
+class TrimesterEnum(EnumDefinitionImpl):
+
+    FIRST = PermissibleValue(text="FIRST")
+    SECOND = PermissibleValue(text="SECOND")
+    THIRD = PermissibleValue(text="THIRD")
+
+    _defn = EnumDefinition(
+        name="TrimesterEnum",
+    )
+
 class ResidentialHistoryEnum(EnumDefinitionImpl):
 
-    BASELINE_ONLY = PermissibleValue(text="BASELINE_ONLY")
-    FULL_HISTORY = PermissibleValue(text="FULL_HISTORY")
-    PARTIAL_HISTORY = PermissibleValue(text="PARTIAL_HISTORY")
-    NOT_APPLICABLE = PermissibleValue(text="NOT_APPLICABLE")
+    BASELINE_ONLY = PermissibleValue(
+        text="BASELINE_ONLY",
+        description="Baseline address only")
+    FULL_HISTORY = PermissibleValue(
+        text="FULL_HISTORY",
+        description="Full residential history (all moves captured)")
+    PARTIAL_HISTORY = PermissibleValue(
+        text="PARTIAL_HISTORY",
+        description="Partial history (specify years or waves in residential_history_detail).")
+    NOT_APPLICABLE = PermissibleValue(
+        text="NOT_APPLICABLE",
+        description="Not applicable (cross-sectional)")
     UNKNOWN = PermissibleValue(text="UNKNOWN")
+    OTHER = PermissibleValue(
+        text="OTHER",
+        description="Other (specify in residential_history_other).")
 
     _defn = EnumDefinition(
         name="ResidentialHistoryEnum",
@@ -1311,19 +1499,22 @@ slots.exposureVariable__ontology_terms = Slot(uri=EXPO.ontology_terms, name="exp
                    model_uri=EXPO.exposureVariable__ontology_terms, domain=None, range=Optional[Union[Union[str, CURIE], list[Union[str, CURIE]]]])
 
 slots.exposureVariable__unit = Slot(uri=EXPO.unit, name="exposureVariable__unit", curie=EXPO.curie('unit'),
-                   model_uri=EXPO.exposureVariable__unit, domain=None, range=Optional[Union[str, UcumCode]])
-
-slots.exposureVariable__is_categorical = Slot(uri=EXPO.is_categorical, name="exposureVariable__is_categorical", curie=EXPO.curie('is_categorical'),
-                   model_uri=EXPO.exposureVariable__is_categorical, domain=None, range=Optional[Union[bool, Bool]])
+                   model_uri=EXPO.exposureVariable__unit, domain=None, range=Union[str, UcumCode])
 
 slots.sourceDataset__origin = Slot(uri=EXPO.origin, name="sourceDataset__origin", curie=EXPO.curie('origin'),
                    model_uri=EXPO.sourceDataset__origin, domain=None, range=Union[str, "DataOriginEnum"])
+
+slots.sourceDataset__origin_other = Slot(uri=EXPO.origin_other, name="sourceDataset__origin_other", curie=EXPO.curie('origin_other'),
+                   model_uri=EXPO.sourceDataset__origin_other, domain=None, range=Optional[str])
 
 slots.sourceDataset__dataset_name = Slot(uri=EXPO.dataset_name, name="sourceDataset__dataset_name", curie=EXPO.curie('dataset_name'),
                    model_uri=EXPO.sourceDataset__dataset_name, domain=None, range=str)
 
 slots.sourceDataset__dataset_version = Slot(uri=EXPO.dataset_version, name="sourceDataset__dataset_version", curie=EXPO.curie('dataset_version'),
                    model_uri=EXPO.sourceDataset__dataset_version, domain=None, range=str)
+
+slots.sourceDataset__dataset_version_date = Slot(uri=EXPO.dataset_version_date, name="sourceDataset__dataset_version_date", curie=EXPO.curie('dataset_version_date'),
+                   model_uri=EXPO.sourceDataset__dataset_version_date, domain=None, range=Optional[Union[str, PartialDate]])
 
 slots.sourceDataset__citations = Slot(uri=EXPO.citations, name="sourceDataset__citations", curie=EXPO.curie('citations'),
                    model_uri=EXPO.sourceDataset__citations, domain=None, range=Union[Union[dict, Citation], list[Union[dict, Citation]]])
@@ -1340,9 +1531,11 @@ slots.sourceDataset__temporal_coverage = Slot(uri=EXPO.temporal_coverage, name="
 slots.sourceDataset__temporal_resolution = Slot(uri=EXPO.temporal_resolution, name="sourceDataset__temporal_resolution", curie=EXPO.curie('temporal_resolution'),
                    model_uri=EXPO.sourceDataset__temporal_resolution, domain=None, range=Union[str, "TemporalResolutionEnum"])
 
+slots.sourceDataset__temporal_resolution_other = Slot(uri=EXPO.temporal_resolution_other, name="sourceDataset__temporal_resolution_other", curie=EXPO.curie('temporal_resolution_other'),
+                   model_uri=EXPO.sourceDataset__temporal_resolution_other, domain=None, range=Optional[str])
+
 slots.sourceDataset__update_frequency = Slot(uri=EXPO.update_frequency, name="sourceDataset__update_frequency", curie=EXPO.curie('update_frequency'),
-                   model_uri=EXPO.sourceDataset__update_frequency, domain=None, range=Optional[str],
-                   pattern=re.compile(r'^P(\d+Y)?(\d+M)?(\d+W)?(\d+D)?$'))
+                   model_uri=EXPO.sourceDataset__update_frequency, domain=None, range=Optional[str])
 
 slots.sourceDataset__validation_metrics = Slot(uri=EXPO.validation_metrics, name="sourceDataset__validation_metrics", curie=EXPO.curie('validation_metrics'),
                    model_uri=EXPO.sourceDataset__validation_metrics, domain=None, range=Optional[Union[Union[dict, ValidationMetric], list[Union[dict, ValidationMetric]]]])
@@ -1355,7 +1548,7 @@ slots.sourceDataset__uncertainty = Slot(uri=EXPO.uncertainty, name="sourceDatase
 
 slots.citation__doi = Slot(uri=EXPO.doi, name="citation__doi", curie=EXPO.curie('doi'),
                    model_uri=EXPO.citation__doi, domain=None, range=Optional[str],
-                   pattern=re.compile(r'^10\.\d{4,9}/\S+$'))
+                   pattern=re.compile(r'^(doi:)?10\.\d{4,9}/\S+$'))
 
 slots.citation__url = Slot(uri=EXPO.url, name="citation__url", curie=EXPO.curie('url'),
                    model_uri=EXPO.citation__url, domain=None, range=Optional[Union[str, URI]])
@@ -1397,16 +1590,16 @@ slots.temporalCoverage__start = Slot(uri=EXPO.start, name="temporalCoverage__sta
                    model_uri=EXPO.temporalCoverage__start, domain=None, range=Union[str, PartialDate])
 
 slots.temporalCoverage__end = Slot(uri=EXPO.end, name="temporalCoverage__end", curie=EXPO.curie('end'),
-                   model_uri=EXPO.temporalCoverage__end, domain=None, range=Optional[Union[str, PartialDate]])
-
-slots.temporalCoverage__ongoing = Slot(uri=EXPO.ongoing, name="temporalCoverage__ongoing", curie=EXPO.curie('ongoing'),
-                   model_uri=EXPO.temporalCoverage__ongoing, domain=None, range=Optional[Union[bool, Bool]])
+                   model_uri=EXPO.temporalCoverage__end, domain=None, range=Union[str, PartialDateOrOngoing])
 
 slots.temporalCoverage__last_updated = Slot(uri=EXPO.last_updated, name="temporalCoverage__last_updated", curie=EXPO.curie('last_updated'),
                    model_uri=EXPO.temporalCoverage__last_updated, domain=None, range=Optional[Union[str, PartialDate]])
 
 slots.validationMetric__metric = Slot(uri=EXPO.metric, name="validationMetric__metric", curie=EXPO.curie('metric'),
                    model_uri=EXPO.validationMetric__metric, domain=None, range=Union[str, "ValidationMetricEnum"])
+
+slots.validationMetric__metric_other = Slot(uri=EXPO.metric_other, name="validationMetric__metric_other", curie=EXPO.curie('metric_other'),
+                   model_uri=EXPO.validationMetric__metric_other, domain=None, range=Optional[str])
 
 slots.validationMetric__validation_design = Slot(uri=EXPO.validation_design, name="validationMetric__validation_design", curie=EXPO.curie('validation_design'),
                    model_uri=EXPO.validationMetric__validation_design, domain=None, range=Optional[Union[str, "ValidationDesignEnum"]])
@@ -1419,6 +1612,9 @@ slots.validationMetric__unit = Slot(uri=EXPO.unit, name="validationMetric__unit"
 
 slots.uncertainty__type = Slot(uri=EXPO.type, name="uncertainty__type", curie=EXPO.curie('type'),
                    model_uri=EXPO.uncertainty__type, domain=None, range=Union[str, "UncertaintyTypeEnum"])
+
+slots.uncertainty__type_other = Slot(uri=EXPO.type_other, name="uncertainty__type_other", curie=EXPO.curie('type_other'),
+                   model_uri=EXPO.uncertainty__type_other, domain=None, range=Optional[str])
 
 slots.uncertainty__value = Slot(uri=EXPO.value, name="uncertainty__value", curie=EXPO.curie('value'),
                    model_uri=EXPO.uncertainty__value, domain=None, range=Optional[float])
@@ -1474,6 +1670,9 @@ slots.linkage__kernel_grid_resolution_m = Slot(uri=EXPO.kernel_grid_resolution_m
 slots.linkage__geocoding_precision = Slot(uri=EXPO.geocoding_precision, name="linkage__geocoding_precision", curie=EXPO.curie('geocoding_precision'),
                    model_uri=EXPO.linkage__geocoding_precision, domain=None, range=Optional[Union[str, "GeocodingPrecisionEnum"]])
 
+slots.linkage__geocoding_precision_other = Slot(uri=EXPO.geocoding_precision_other, name="linkage__geocoding_precision_other", curie=EXPO.curie('geocoding_precision_other'),
+                   model_uri=EXPO.linkage__geocoding_precision_other, domain=None, range=Optional[str])
+
 slots.linkage__geocoding_mixed_breakdown = Slot(uri=EXPO.geocoding_mixed_breakdown, name="linkage__geocoding_mixed_breakdown", curie=EXPO.curie('geocoding_mixed_breakdown'),
                    model_uri=EXPO.linkage__geocoding_mixed_breakdown, domain=None, range=Optional[str])
 
@@ -1481,10 +1680,16 @@ slots.linkage__geocoder = Slot(uri=EXPO.geocoder, name="linkage__geocoder", curi
                    model_uri=EXPO.linkage__geocoder, domain=None, range=Optional[str])
 
 slots.linkage__aggregation = Slot(uri=EXPO.aggregation, name="linkage__aggregation", curie=EXPO.curie('aggregation'),
-                   model_uri=EXPO.linkage__aggregation, domain=None, range=Union[str, "AggregationEnum"])
+                   model_uri=EXPO.linkage__aggregation, domain=None, range=Union[Union[str, "AggregationEnum"], list[Union[str, "AggregationEnum"]]])
 
-slots.linkage__aggregation_n = Slot(uri=EXPO.aggregation_n, name="linkage__aggregation_n", curie=EXPO.curie('aggregation_n'),
-                   model_uri=EXPO.linkage__aggregation_n, domain=None, range=Optional[int])
+slots.linkage__aggregation_other = Slot(uri=EXPO.aggregation_other, name="linkage__aggregation_other", curie=EXPO.curie('aggregation_other'),
+                   model_uri=EXPO.linkage__aggregation_other, domain=None, range=Optional[str])
+
+slots.linkage__aggregation_years = Slot(uri=EXPO.aggregation_years, name="linkage__aggregation_years", curie=EXPO.curie('aggregation_years'),
+                   model_uri=EXPO.linkage__aggregation_years, domain=None, range=Optional[int])
+
+slots.linkage__aggregation_percentile = Slot(uri=EXPO.aggregation_percentile, name="linkage__aggregation_percentile", curie=EXPO.curie('aggregation_percentile'),
+                   model_uri=EXPO.linkage__aggregation_percentile, domain=None, range=Optional[int])
 
 slots.linkage__participant_coverage_pct = Slot(uri=EXPO.participant_coverage_pct, name="linkage__participant_coverage_pct", curie=EXPO.curie('participant_coverage_pct'),
                    model_uri=EXPO.linkage__participant_coverage_pct, domain=None, range=Optional[float])
@@ -1492,20 +1697,32 @@ slots.linkage__participant_coverage_pct = Slot(uri=EXPO.participant_coverage_pct
 slots.linkage__coverage_unit = Slot(uri=EXPO.coverage_unit, name="linkage__coverage_unit", curie=EXPO.curie('coverage_unit'),
                    model_uri=EXPO.linkage__coverage_unit, domain=None, range=Optional[Union[str, "CoverageUnitEnum"]])
 
+slots.linkage__coverage_assessed = Slot(uri=EXPO.coverage_assessed, name="linkage__coverage_assessed", curie=EXPO.curie('coverage_assessed'),
+                   model_uri=EXPO.linkage__coverage_assessed, domain=None, range=Optional[Union[bool, Bool]])
+
 slots.linkage__study_area_coverage_pct = Slot(uri=EXPO.study_area_coverage_pct, name="linkage__study_area_coverage_pct", curie=EXPO.curie('study_area_coverage_pct'),
                    model_uri=EXPO.linkage__study_area_coverage_pct, domain=None, range=Optional[float])
 
 slots.linkage__exposure_window = Slot(uri=EXPO.exposure_window, name="linkage__exposure_window", curie=EXPO.curie('exposure_window'),
-                   model_uri=EXPO.linkage__exposure_window, domain=None, range=Optional[Union[str, "ExposureWindowEnum"]])
+                   model_uri=EXPO.linkage__exposure_window, domain=None, range=Optional[Union[Union[str, "ExposureWindowEnum"], list[Union[str, "ExposureWindowEnum"]]]])
+
+slots.linkage__exposure_window_other = Slot(uri=EXPO.exposure_window_other, name="linkage__exposure_window_other", curie=EXPO.curie('exposure_window_other'),
+                   model_uri=EXPO.linkage__exposure_window_other, domain=None, range=Optional[str])
 
 slots.linkage__exposure_window_years = Slot(uri=EXPO.exposure_window_years, name="linkage__exposure_window_years", curie=EXPO.curie('exposure_window_years'),
                    model_uri=EXPO.linkage__exposure_window_years, domain=None, range=Optional[int])
+
+slots.linkage__trimesters = Slot(uri=EXPO.trimesters, name="linkage__trimesters", curie=EXPO.curie('trimesters'),
+                   model_uri=EXPO.linkage__trimesters, domain=None, range=Optional[Union[Union[str, "TrimesterEnum"], list[Union[str, "TrimesterEnum"]]]])
 
 slots.linkage__exposure_window_detail = Slot(uri=EXPO.exposure_window_detail, name="linkage__exposure_window_detail", curie=EXPO.curie('exposure_window_detail'),
                    model_uri=EXPO.linkage__exposure_window_detail, domain=None, range=Optional[str])
 
 slots.linkage__residential_history = Slot(uri=EXPO.residential_history, name="linkage__residential_history", curie=EXPO.curie('residential_history'),
                    model_uri=EXPO.linkage__residential_history, domain=None, range=Optional[Union[str, "ResidentialHistoryEnum"]])
+
+slots.linkage__residential_history_other = Slot(uri=EXPO.residential_history_other, name="linkage__residential_history_other", curie=EXPO.curie('residential_history_other'),
+                   model_uri=EXPO.linkage__residential_history_other, domain=None, range=Optional[str])
 
 slots.linkage__residential_history_detail = Slot(uri=EXPO.residential_history_detail, name="linkage__residential_history_detail", curie=EXPO.curie('residential_history_detail'),
                    model_uri=EXPO.linkage__residential_history_detail, domain=None, range=Optional[str])
@@ -1526,7 +1743,7 @@ slots.person__name = Slot(uri=EXPO.name, name="person__name", curie=EXPO.curie('
                    model_uri=EXPO.person__name, domain=None, range=Optional[str])
 
 slots.person__email = Slot(uri=EXPO.email, name="person__email", curie=EXPO.curie('email'),
-                   model_uri=EXPO.person__email, domain=None, range=Optional[str],
+                   model_uri=EXPO.person__email, domain=None, range=str,
                    pattern=re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$'))
 
 slots.person__orcid = Slot(uri=EXPO.orcid, name="person__orcid", curie=EXPO.curie('orcid'),

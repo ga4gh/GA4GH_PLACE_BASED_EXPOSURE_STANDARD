@@ -1,7 +1,7 @@
 # ILLUSTRATIVE ONLY - placeholder values.
 # The smallest valid record: CORE (required) fields only, no RECOMMENDED ones.
-# The invalid examples in tests/data/invalid/ are each derived from this record
-# by introducing exactly one error.
+# The examples in tests/data/invalid/ and tests/data/problem/invalid/ are each
+# derived from this record by introducing exactly one error.
 records:
   - id: MIN-PM25-EXAMPLE
     cohort:
@@ -11,6 +11,7 @@ records:
     exposure:
       domain: AIR_POLLUTION
       name: PM2.5
+      unit: ug/m3
     source_data:
       origin: CHEMICAL_TRANSPORT_MODEL
       dataset_name: Example CTM
@@ -29,4 +30,4 @@ records:
     linkage:
       spatial_linkage_unit: GEOCODED_ADDRESS
       operation: POINT_IN_POLYGON
-      aggregation: ANNUAL_MEAN
+      aggregation: [ANNUAL_MEAN]

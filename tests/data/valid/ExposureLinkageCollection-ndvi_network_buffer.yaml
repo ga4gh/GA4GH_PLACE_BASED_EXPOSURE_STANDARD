@@ -1,6 +1,6 @@
 # ILLUSTRATIVE ONLY - placeholder values, not a real cohort linkage.
 # Covers: two records in one file, EU27 scope, NETWORK_BUFFER with a mode,
-# MULTI_YEAR_MEAN with aggregation_n, "not validated" (empty metrics list),
+# MULTI_YEAR_MEAN with aggregation_years plus a network buffer mean, "not validated" (empty metrics list),
 # and a relinkage after a geocoder update.
 records:
   - id: EXC-NDVI-NET500-EXAMPLE
@@ -39,12 +39,12 @@ records:
       network_distance_m: 500
       geocoding_precision: BUILDING
       geocoder: Example geocoder v3
-      aggregation: MULTI_YEAR_MEAN
-      aggregation_n: 5
+      aggregation: [MULTI_YEAR_MEAN, MEAN_WITHIN_NETWORK_BUFFER]
+      aggregation_years: 5
       participant_coverage_pct: 92
       coverage_unit: PARTICIPANTS
       study_area_coverage_pct: 100
-      exposure_window: N_YEARS_BEFORE_INDEX
+      exposure_window: [N_YEARS_BEFORE_INDEX]
       exposure_window_years: 5
       residential_history: BASELINE_ONLY
       linkage_date: "2021-03-10"
@@ -81,4 +81,4 @@ records:
       spatial_linkage_unit: GEOCODED_ADDRESS
       operation: CIRCULAR_BUFFER
       buffer_radii_m: [300]
-      aggregation: MEAN_WITHIN_BUFFER
+      aggregation: [MEAN_WITHIN_CIRCULAR_BUFFER]

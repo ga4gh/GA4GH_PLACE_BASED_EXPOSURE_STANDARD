@@ -35,10 +35,14 @@ by `just gen-doc` and published with the website.
 
 ## Place-based Exposures MetaData Schema (draft 0.1.0)
 
-This is the first version of the standard (GA4GH maturity: *Draft*). The schema contains
-both *Core* and *Recommended* elements. When appropriate, the schema advises on what
-existing ontologies are required. Titles of schema elements keep the original spreadsheet
-field names, so each field below can be traced to the schema.
+This is the first version of the standard (GA4GH maturity: *Draft*). The source of truth
+is the spreadsheet "Implementation 1 - GA4GH Metadata Schema": its fields, tiers, allowed
+values and descriptions are in the schema, and titles of schema elements keep the
+spreadsheet field names. The schema contains both *Core* and *Recommended* elements.
+When appropriate, the schema advises on what existing ontologies are required.
+
+Where the spreadsheet gives a list of examples, the schema has a code for each of them
+plus `OTHER`, which needs a text in the matching `*_other` field.
 
 | Field | Machine-readable form | Why |
 |---|---|---|
@@ -46,61 +50,86 @@ field names, so each field below can be traced to the schema.
 | Country of data collection | `cohort.collection_countries[]` (ISO 3166-1 enum) | Rejects invalid codes such as `UK` |
 | Exposure Domain | `exposure.domain` enum + `domain_other` | "Other (specify)" becomes a required field |
 | Exposure Variable Name | `exposure.name` | |
-| Ontology / Taxonomy Term ID | `exposure.ontology_terms[]` as CURIEs (`INCHIKEY:`, `PUBCHEM:`, `ENVO:`…) | Resolvable identifiers; empty list instead of "N/A" |
-| Origin of the data | `source_data.origin` enum | Added `REANALYSIS` (e.g. ERA5) |
-| Model / Dataset Name and Version | `dataset_name` + `dataset_version` | Separate fields |
+| Ontology / Taxonomy Term ID | `exposure.ontology_terms[]` as CURIEs (`INCHIKEY:`, `PUBCHEM:`, `ENVO:`...) | Resolvable identifiers; leave out instead of "N/A" |
+| Origin of the data | `source_data.origin` enum + `origin_other` | Also `REANALYSIS` (e.g. ERA5) |
+| Model / Dataset Name and Version | `dataset_name` + `dataset_version` (+ `dataset_version_date`) | Separate fields |
 | Data Source Citation / URL | `citations[]` with `doi`, `url`, `accessed`, `text`, `used_for_linkage` | Replaces semicolon lists and the `*` marker |
 | Geographic Coverage | `geographic_coverage.scope` + `regions[]` (ISO 3166-1/-2) + `description` | `EU27` and `GLOBAL` as explicit scopes |
 | Spatial Resolution | `spatial_resolution.type` + `cell_width`/`cell_height` or `admin_unit_*` | Numbers instead of "100 m × 100 m" strings |
-| Date Coverage – Start / End | `temporal_coverage.start`/`end` (ISO 8601 partial dates) + `ongoing` + `last_updated` | "Ongoing" becomes a boolean, not a magic string |
-| Temporal Resolution | enum + `update_frequency` (ISO 8601 duration, e.g. `P5Y`) | |
+| Date Coverage - Start / End | `temporal_coverage.start`/`end` (ISO 8601 partial dates, or `Ongoing` for the end) + `last_updated` | |
+| Temporal Resolution | enum + `update_frequency` (e.g. "every 5 years") + `temporal_resolution_other` | |
 | Validation Status | `validation_metrics[]`: `{metric, validation_design, value, unit}` | Metrics can be queried and compared across cohorts |
 | Uncertainty | `uncertainty`: `{type, value, lower, upper, unit, carried_to_participant_level}` | |
-| Unit of Measure | UCUM code (`ug/m3`, `[ppb]`, `Cel`…) | Machine-convertible units |
+| Unit of Measure | text, UCUM preferred (`ug/m3`, `[ppb]`, `Cel`...), `N/A` for categorical | |
 | Spatial Linkage Unit | enum + `centroid_weighting` + `centroid_areal_unit` + `population_dataset` | "(specify type)" becomes conditional required fields |
 | Spatial Linkage Operation | enum + `buffer_radii_m[]`, `network_*`, `kernel_*`, `intersection_min_overlap_pct` | |
 | Geocoding Precision | enum + `geocoding_mixed_breakdown` | |
-| Summary Statistic / Aggregation | enum + `aggregation_n` | Buffer geometry is recorded once, under linkage |
-| Buffer Distance | merged into `buffer_radii_m[]` (numeric metres) | Removes duplication |
-| Missing Data / Coverage | `participant_coverage_pct` (0–100) + `coverage_unit` + `study_area_coverage_pct` | |
-| Exposure Window | enum + `exposure_window_years` + `exposure_window_detail` | |
+| Summary Statistic / Aggregation | `aggregation[]` (temporal and spatial) + `aggregation_years`, `aggregation_percentile` | Buffer geometry is recorded once, under linkage |
+| Buffer Distance | `buffer_radii_m[]` (numeric metres) | |
+| Missing Data / Coverage | `participant_coverage_pct` (0-100) + `coverage_unit` + `study_area_coverage_pct` + `coverage_assessed` | |
+| Exposure Window | `exposure_window[]` + `exposure_window_years`, `trimesters`, `exposure_window_detail` | Several windows can be listed |
 | Residential History | enum + `residential_history_detail` | |
 | Linkage Date | `linkage_date` (ISO date) | |
 | Geocoding Database Version | `geocoder` + `relinkages[]` `{date, reason}` | |
-| Creator(s) | `creators[]`: `{name, email, orcid, role}` | ORCID gives a persistent identity |
+| Creator(s) | `creators[]`: `{name, email, orcid, role}`, `email` required | ORCID gives a persistent identity |
 
 **Tiers.** CORE fields are `required: true`. Recommended fields carry LinkML's
 `recommended: true`; LinkML tooling reports them as warnings, and JSON Schema ignores them.
 [`ExposureLinkageCollection-minimal_core.yaml`](tests/data/valid/ExposureLinkageCollection-minimal_core.yaml)
 is the smallest valid record, using CORE fields only.
 
+**Questionnaire data.** For `origin = QUESTIONNAIRE` there is no separate linkage step, so
+`spatial_linkage_unit`, `operation` and `aggregation` can be `NOT_APPLICABLE`
+([example](tests/data/valid/ExposureLinkageCollection-questionnaire_noise.yaml)).
+
 ## Conditional rules enforced
 
-| If… | …then required |
+| If... | ...then required |
 |---|---|
-| `domain = OTHER` | `domain_other` |
-| `operation = CIRCULAR_BUFFER` | `buffer_radii_m` |
-| `operation = NETWORK_BUFFER` | `network_mode` |
-| `operation = KERNEL_DENSITY_WEIGHTED` | `kernel_bandwidth_m` |
-| `aggregation` is `MULTI_YEAR_MEAN` or `PERCENTILE` | `aggregation_n` |
-| `spatial_linkage_unit` is any `*_CENTROID` | `centroid_weighting` |
-| `centroid_weighting = POPULATION_WEIGHTED` | `population_dataset` |
-| `geocoding_precision = MIXED` | `geocoding_mixed_breakdown` |
+| `domain`, `origin`, `temporal_resolution`, `metric`, uncertainty `type`, `geocoding_precision` or `residential_history` is `OTHER` | the matching `*_other` field |
+| `end = Ongoing` | `last_updated` |
+| a citation | at least one of `doi`, `url`, `text` |
+| a citation with a `url` | `accessed` |
+| `scope = COUNTRIES_OR_REGIONS` | `regions` |
 | spatial resolution is `GRID_METRIC` or `GRID_DEGREE` | `cell_width`, `cell_height` |
 | spatial resolution is `ADMINISTRATIVE_UNIT` | `admin_unit_name` |
-| `scope = COUNTRIES_OR_REGIONS` | `regions` |
 | `temporal_resolution = PERIODIC_UPDATE` | `update_frequency` |
-| `ongoing = true` | `last_updated` (stated in the schema, **not yet enforced** — see below) |
-| any citation | at least one of `doi`, `url`, `text` |
+| `metric = R2` | `validation_design` |
+| `metric` is `RMSE` or `MEAN_BIAS` | `unit` |
+| uncertainty `type = SD_PER_UNIT` | `value`, `unit` |
+| uncertainty `type = PREDICTION_INTERVAL_95` | `lower`, `upper`, `unit` |
+| `spatial_linkage_unit` is a postcode, census tract, LSOA or municipality centroid | `centroid_weighting` (geometric or population-weighted) |
+| `spatial_linkage_unit = POPULATION_WEIGHTED_CENTROID` | `centroid_areal_unit`, `population_dataset` |
+| `spatial_linkage_unit = AREA_WEIGHTED_CENTROID` | `centroid_areal_unit` |
+| `centroid_weighting = POPULATION_WEIGHTED` | `population_dataset` |
+| `operation = CIRCULAR_BUFFER` | `buffer_radii_m` |
+| `operation = NETWORK_BUFFER` | `network_mode`, and `network_distance_m` or `network_time_min` |
+| `operation = INTERSECTION` | `intersection_min_overlap_pct` |
+| `operation = KERNEL_DENSITY_WEIGHTED` | `kernel_bandwidth_m`, `kernel_grid_resolution_m` |
+| `geocoding_precision = MIXED` | `geocoding_mixed_breakdown` |
+| `participant_coverage_pct` is given | `coverage_unit` |
+| `residential_history = PARTIAL_HISTORY` | `residential_history_detail` |
 
 Every rule has a counter-example in [`tests/data/invalid/`](tests/data/invalid/) that
 breaks exactly that rule, and declares the error it must raise. Together with the valid
 examples, these form the conformance suite run by `just test`.
 
-The `ongoing = true` rule is not enforced by the generated JSON Schema, because LinkML's
-JSON Schema generator compiles the boolean precondition to the string `"true"`. Its
-counter-example lives in [`tests/data/problem/invalid/`](tests/data/problem/invalid/) as
-an expected failure until that is fixed.
+These rules are stated in the slot descriptions but **not yet enforced**:
+
+| If... | ...then required |
+|---|---|
+| `aggregation` includes `MULTI_YEAR_MEAN` | `aggregation_years` |
+| `aggregation` includes `PERCENTILE` | `aggregation_percentile` |
+| `exposure_window` includes `N_YEARS_BEFORE_INDEX` | `exposure_window_years` |
+| `exposure_window` includes `PRENATAL` | `trimesters` |
+| `exposure_window` includes `CRITICAL_WINDOW` | `exposure_window_detail` |
+| `aggregation` or `exposure_window` includes `OTHER` | the matching `*_other` field |
+
+`aggregation` and `exposure_window` are lists. A rule on one value of a list needs
+`has_member` in the precondition, which LinkML's JSON Schema generator drops, so the rule
+would apply to every record. Their counter-examples live in
+[`tests/data/problem/invalid/`](tests/data/problem/invalid/) as expected failures until
+that is fixed.
 
 ## Validating a submission
 
@@ -147,4 +176,4 @@ template; `just update` pulls in template updates.
   `OntologyClass` structure for `ontology_terms`.
 - Register a persistent `w3id.org` namespace to replace the placeholder `id`.
 - Confirm UCUM handling for dB(A) and other weighted noise metrics, which have no UCUM code.
-- Enforce the `ongoing = true → last_updated` rule in the generated JSON Schema.
+- Enforce the rules on `aggregation` and `exposure_window` values in the generated JSON Schema.

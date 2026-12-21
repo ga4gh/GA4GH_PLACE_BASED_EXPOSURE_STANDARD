@@ -11,6 +11,7 @@ records:
     exposure:
       domain: AIR_POLLUTION
       name: PM2.5
+      unit: ug/m3
     source_data:
       origin: CHEMICAL_TRANSPORT_MODEL
       dataset_name: Example CTM
@@ -30,4 +31,6 @@ records:
     linkage:
       spatial_linkage_unit: GEOCODED_ADDRESS
       operation: NETWORK_BUFFER
-      aggregation: ANNUAL_MEAN
+      aggregation:
+        - ANNUAL_MEAN
+      network_distance_m: 1000

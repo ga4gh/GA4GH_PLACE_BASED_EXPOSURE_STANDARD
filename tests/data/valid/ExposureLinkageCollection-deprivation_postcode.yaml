@@ -33,7 +33,7 @@ records:
         start: "2019"
         end: "2019"
       temporal_resolution: PERIODIC_UPDATE
-      update_frequency: P4Y
+      update_frequency: every 4 years
     linkage:
       spatial_linkage_unit: POSTCODE_CENTROID
       centroid_weighting: POPULATION_WEIGHTED
@@ -42,9 +42,9 @@ records:
       operation: ADMINISTRATIVE_ASSIGNMENT
       geocoding_precision: MIXED
       geocoding_mixed_breakdown: 80% postcode centroid, 20% census unit centroid
-      aggregation: COMPOSITE_INDEX
+      aggregation: [COMPOSITE_INDEX]
       participant_coverage_pct: 100
       coverage_unit: PARTICIPANTS
-      exposure_window: YEAR_BEFORE_RECRUITMENT
+      exposure_window: [YEAR_BEFORE_RECRUITMENT]
       residential_history: BASELINE_ONLY
       linkage_date: "2022-09-30"

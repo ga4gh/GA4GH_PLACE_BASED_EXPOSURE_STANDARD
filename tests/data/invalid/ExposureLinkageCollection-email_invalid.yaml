@@ -11,6 +11,7 @@ records:
     exposure:
       domain: AIR_POLLUTION
       name: PM2.5
+      unit: ug/m3
     source_data:
       origin: CHEMICAL_TRANSPORT_MODEL
       dataset_name: Example CTM
@@ -30,7 +31,8 @@ records:
     linkage:
       spatial_linkage_unit: GEOCODED_ADDRESS
       operation: POINT_IN_POLYGON
-      aggregation: ANNUAL_MEAN
+      aggregation:
+        - ANNUAL_MEAN
     creators:
       - name: Jane Example
         email: jane at example.org

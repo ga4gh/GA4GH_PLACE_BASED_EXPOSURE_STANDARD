@@ -1,6 +1,7 @@
 # ILLUSTRATIVE ONLY - placeholder values, not a real cohort linkage.
 # Covers: domain OTHER with domain_other, KERNEL_DENSITY_WEIGHTED with its
-# bandwidth, PERCENTILE with aggregation_n, a text-only citation, an
+# bandwidth, origin OTHER with origin_other, PERCENTILE with
+# aggregation_percentile, a text-only citation, an
 # uncertainty interval, and a creator with an ORCID (ORCID's documentation
 # example identifier).
 records:
@@ -16,6 +17,7 @@ records:
       unit: kg/km2
     source_data:
       origin: OTHER
+      origin_other: Pesticide use reports
       dataset_name: Example pesticide use reports
       dataset_version: "2018"
       citations:
@@ -50,15 +52,17 @@ records:
       kernel_grid_resolution_m: 100
       geocoding_precision: BUILDING
       geocoder: Not applicable (GPS)
-      aggregation: PERCENTILE
-      aggregation_n: 95
+      aggregation: [PERCENTILE, KERNEL_DENSITY_WEIGHTED_AVERAGE]
+      aggregation_percentile: 95
       participant_coverage_pct: 88
       coverage_unit: HOUSEHOLDS
-      exposure_window: PRENATAL
+      exposure_window: [PRENATAL]
+      trimesters: [THIRD]
       residential_history: PARTIAL_HISTORY
       residential_history_detail: Moves during pregnancy recorded where reported.
       linkage_date: "2020-07-15"
     creators:
       - name: Josiah Carberry
+        email: josiah@example.org
         orcid: ORCID:0000-0002-1825-0097
         role: data manager
