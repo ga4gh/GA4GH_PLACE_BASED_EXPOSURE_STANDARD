@@ -1,0 +1,34 @@
+# ILLUSTRATIVE ONLY - placeholder values, not a real cohort.
+# Covers: QUESTIONNAIRE origin with NOT_APPLICABLE linkage fields (there is no
+# separate step linking environmental data to participants), a categorical variable
+# with unit N/A, and an ongoing dataset.
+records:
+  - id: ECS-NOISE-ANNOYANCE-EXAMPLE
+    cohort:
+      name: Example Cohort Study
+      acronym: ECS
+      collection_countries: [NL]
+    exposure:
+      domain: NOISE
+      name: Self-reported road traffic noise annoyance
+      unit: N/A
+    source_data:
+      origin: QUESTIONNAIRE
+      dataset_name: Example Cohort Study baseline questionnaire
+      dataset_version: "3"
+      citations:
+        - text: Example Cohort Study. Baseline questionnaire, version 3.
+      geographic_coverage:
+        scope: COUNTRIES_OR_REGIONS
+        regions: [NL]
+      spatial_resolution:
+        type: POINT_ADDRESS
+      temporal_coverage:
+        start: "2012"
+        end: Ongoing
+        last_updated: "2024-06"
+      temporal_resolution: EVENT_BASED
+    linkage:
+      spatial_linkage_unit: NOT_APPLICABLE
+      operation: NOT_APPLICABLE
+      aggregation: [NOT_APPLICABLE]
