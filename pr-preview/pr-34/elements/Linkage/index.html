@@ -1324,7 +1324,11 @@
 <span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">exposure data before assignment to participants. Covers both temporal aggregation</span>
 <span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">(e.g. annual mean, daily maximum) and spatial aggregation (e.g. mean within</span>
 <span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">buffer, distance to nearest feature, kernel density weighted average), so list</span>
-<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">one of each where both apply.</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">one of each where both apply. MEAN_WITHIN_CIRCULAR_BUFFER requires buffer_radii_m.</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">MEAN_WITHIN_NETWORK_BUFFER requires network_mode and network_distance_m or network_time_min.</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">KERNEL_DENSITY_WEIGHTED_AVERAGE requires kernel_bandwidth_m and kernel_grid_resolution_m.</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">NOT_APPLICABLE is only for origin = QUESTIONNAIRE and is not combined with other</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">values.</span>
 <span class="w">    </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Summary Statistic / Aggregation Method used by cohort</span>
 <span class="w">    </span><span class="nt">from_schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://w3id.org/ga4gh/exposure-linkage</span>
 <span class="w">    </span><span class="nt">rank</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
@@ -1882,7 +1886,11 @@
 <span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">exposure data before assignment to participants. Covers both temporal aggregation</span>
 <span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">(e.g. annual mean, daily maximum) and spatial aggregation (e.g. mean within</span>
 <span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">buffer, distance to nearest feature, kernel density weighted average), so list</span>
-<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">one of each where both apply.</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">one of each where both apply. MEAN_WITHIN_CIRCULAR_BUFFER requires buffer_radii_m.</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">MEAN_WITHIN_NETWORK_BUFFER requires network_mode and network_distance_m or network_time_min.</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">KERNEL_DENSITY_WEIGHTED_AVERAGE requires kernel_bandwidth_m and kernel_grid_resolution_m.</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">NOT_APPLICABLE is only for origin = QUESTIONNAIRE and is not combined with other</span>
+<span class="w">      </span><span class="l l-Scalar l-Scalar-Plain">values.</span>
 <span class="w">    </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Summary Statistic / Aggregation Method used by cohort</span>
 <span class="w">    </span><span class="nt">from_schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://w3id.org/ga4gh/exposure-linkage</span>
 <span class="w">    </span><span class="nt">rank</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>

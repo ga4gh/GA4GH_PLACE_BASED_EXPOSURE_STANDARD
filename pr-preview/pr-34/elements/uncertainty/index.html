@@ -486,7 +486,7 @@
 
 
 <h1 id="slot-uncertainty-prediction-measures-uncertainty">Slot: Uncertainty / Prediction Measures (uncertainty)</h1>
-<p><em>Whether the exposure model or dataset provides quantified uncertainty estimates for individual predictions (per grid cell or location estimate), and if so, the form they take. Not the same as the validation metrics, which describe overall model performance.</em></p>
+<p><em>Whether the exposure model or dataset provides quantified uncertainty estimates for individual predictions (per grid cell or location estimate), and if so, the form they take. List one entry per form where several are provided (e.g. SD and 95% prediction interval). Not the same as the validation metrics, which describe overall model performance.</em></p>
 <div>
 <p>URI: <a href="https://w3id.org/ga4gh/exposure-linkage/uncertainty">expo:uncertainty</a></p>
 <!-- no inheritance hierarchy -->
@@ -543,6 +543,10 @@
 <td>Recommended</td>
 <td>Yes</td>
 </tr>
+<tr>
+<td>Multivalued</td>
+<td>Yes</td>
+</tr>
 </tbody>
 </table>
 <h3 id="slot-characteristics">Slot Characteristics</h3>
@@ -589,8 +593,9 @@
 <div class="highlight"><pre><span></span><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uncertainty</span>
 <span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Whether the exposure model or dataset provides quantified uncertainty</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">estimates for individual predictions (per grid cell or location estimate), and if</span>
-<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">so, the form they take. Not the same as the validation metrics, which describe overall</span>
-<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">model performance.</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">so, the form they take. List one entry per form where several are provided (e.g.</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">SD and 95% prediction interval). Not the same as the validation metrics, which describe</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">overall model performance.</span>
 <span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Uncertainty / Prediction Measures</span>
 <span class="nt">from_schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://w3id.org/ga4gh/exposure-linkage</span>
 <span class="nt">rank</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>
@@ -599,7 +604,9 @@
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SourceDataset</span>
 <span class="nt">range</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Uncertainty</span>
 <span class="nt">recommended</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">multivalued</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">inlined</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">inlined_as_list</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 </details>
 </div>

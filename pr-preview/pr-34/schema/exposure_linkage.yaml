@@ -63,6 +63,9 @@ prefixes:
   ORCID:
     prefix_prefix: ORCID
     prefix_reference: https://orcid.org/
+  CHEBI:
+    prefix_prefix: CHEBI
+    prefix_reference: http://purl.obolibrary.org/obo/CHEBI_
 default_prefix: expo
 default_range: string
 types:
@@ -102,6 +105,7 @@ types:
     base: URIorCURIE
     uri: xsd:anyURI
     repr: str
+    pattern: ^[A-Za-z][A-Za-z0-9_.]*:\S+$
   UcumCode:
     name: UcumCode
     definition_uri: https://w3id.org/ga4gh/exposure-linkage/UcumCode
@@ -112,6 +116,7 @@ types:
     typeof: string
     base: str
     uri: xsd:string
+    pattern: \S
   string:
     name: string
     definition_uri: https://w3id.org/linkml/String
@@ -972,6 +977,10 @@ enums:
         text: POINT_ADDRESS
       POINT_GPS:
         text: POINT_GPS
+      OTHER:
+        text: OTHER
+        description: Other, e.g. a monitoring station network or vector features (specify
+          in type_other).
   TemporalResolutionEnum:
     name: TemporalResolutionEnum
     definition_uri: https://w3id.org/ga4gh/exposure-linkage/TemporalResolutionEnum
@@ -1043,6 +1052,9 @@ enums:
         text: OVERALL
       GROUND_MONITOR_COMPARISON:
         text: GROUND_MONITOR_COMPARISON
+      OTHER:
+        text: OTHER
+        description: Other (specify in validation_design_other).
   UncertaintyTypeEnum:
     name: UncertaintyTypeEnum
     definition_uri: https://w3id.org/ga4gh/exposure-linkage/UncertaintyTypeEnum
@@ -1386,7 +1398,8 @@ slots:
     name: exposureLinkageRecord__linkage
     description: 'For questionnaire / self-report data there is no separate step linking
       environmental data to participants: use NOT_APPLICABLE for spatial_linkage_unit,
-      operation and aggregation.'
+      operation and aggregation. NOT_APPLICABLE is only allowed when source_data.origin
+      = QUESTIONNAIRE.'
     from_schema: https://w3id.org/ga4gh/exposure-linkage
     slot_uri: expo:linkage
     alias: linkage
@@ -1425,6 +1438,7 @@ slots:
     - Cohort
     range: string
     required: true
+    pattern: \S
   cohort__acronym:
     name: cohort__acronym
     description: The acronym of the cohort or study, e.g. UKB.
@@ -1436,6 +1450,7 @@ slots:
     - Cohort
     range: string
     required: true
+    pattern: \S
   cohort__collection_countries:
     name: cohort__collection_countries
     description: The country or countries in which study participants were recruited
@@ -1489,11 +1504,13 @@ slots:
     - ExposureVariable
     range: string
     required: true
+    pattern: \S
   exposureVariable__ontology_terms:
     name: exposureVariable__ontology_terms
     description: 'Ontology terms for the exposure variable, if available. Include
-      all relevant terms. Chemicals: INCHIKEY (preferred), PUBCHEM, DTXSID, CAS. Physical/environmental:
-      ExO, ENVO, MESH. Leave out if there is no standard ID.'
+      all relevant terms. Chemicals: INCHIKEY (preferred), CHEBI, DTXSID, PUBCHEM,
+      CAS. Physical/environmental: ExO, ENVO, MESH. Leave out if there is no standard
+      ID.'
     title: Ontology/Taxonomy Term ID
     from_schema: https://w3id.org/ga4gh/exposure-linkage
     slot_uri: expo:ontology_terms
@@ -1556,6 +1573,7 @@ slots:
     - SourceDataset
     range: string
     required: true
+    pattern: \S
   sourceDataset__dataset_version:
     name: sourceDataset__dataset_version
     description: Version number or release year, e.g. 2.0, 006, 2023.
@@ -1567,6 +1585,7 @@ slots:
     - SourceDataset
     range: string
     required: true
+    pattern: \S
   sourceDataset__dataset_version_date:
     name: sourceDataset__dataset_version_date
     description: Model / dataset version date, YYYY or YYYY-MM.
@@ -1707,8 +1726,9 @@ slots:
     name: sourceDataset__uncertainty
     description: Whether the exposure model or dataset provides quantified uncertainty
       estimates for individual predictions (per grid cell or location estimate), and
-      if so, the form they take. Not the same as the validation metrics, which describe
-      overall model performance.
+      if so, the form they take. List one entry per form where several are provided
+      (e.g. SD and 95% prediction interval). Not the same as the validation metrics,
+      which describe overall model performance.
     title: Uncertainty / Prediction Measures
     from_schema: https://w3id.org/ga4gh/exposure-linkage
     slot_uri: expo:uncertainty
@@ -1718,6 +1738,7 @@ slots:
     - SourceDataset
     range: Uncertainty
     recommended: true
+    multivalued: true
     inlined: true
     inlined_as_list: true
   citation__doi:
@@ -1762,7 +1783,8 @@ slots:
     range: string
   citation__used_for_linkage:
     name: citation__used_for_linkage
-    description: true for the data used to link (the * in the spreadsheet).
+    description: true for the data used to link (the * in the spreadsheet). Mark at
+      least one citation.
     from_schema: https://w3id.org/ga4gh/exposure-linkage
     slot_uri: expo:used_for_linkage
     alias: used_for_linkage
@@ -1770,6 +1792,7 @@ slots:
     domain_of:
     - Citation
     range: boolean
+    recommended: true
   geographicCoverage__scope:
     name: geographicCoverage__scope
     from_schema: https://w3id.org/ga4gh/exposure-linkage
@@ -1813,6 +1836,16 @@ slots:
     - SpatialResolution
     range: SpatialResolutionTypeEnum
     required: true
+  spatialResolution__type_other:
+    name: spatialResolution__type_other
+    description: Required when type = OTHER.
+    from_schema: https://w3id.org/ga4gh/exposure-linkage
+    slot_uri: expo:type_other
+    alias: type_other
+    owner: SpatialResolution
+    domain_of:
+    - SpatialResolution
+    range: string
   spatialResolution__cell_width:
     name: spatialResolution__cell_width
     description: For GRID_METRIC (metres) or GRID_DEGREE (degrees).
@@ -1920,6 +1953,16 @@ slots:
     domain_of:
     - ValidationMetric
     range: ValidationDesignEnum
+  validationMetric__validation_design_other:
+    name: validationMetric__validation_design_other
+    description: Required when validation_design = OTHER, e.g. spatial blocked cross-validation.
+    from_schema: https://w3id.org/ga4gh/exposure-linkage
+    slot_uri: expo:validation_design_other
+    alias: validation_design_other
+    owner: ValidationMetric
+    domain_of:
+    - ValidationMetric
+    range: string
   validationMetric__value:
     name: validationMetric__value
     from_schema: https://w3id.org/ga4gh/exposure-linkage
@@ -2207,7 +2250,11 @@ slots:
       exposure data before assignment to participants. Covers both temporal aggregation
       (e.g. annual mean, daily maximum) and spatial aggregation (e.g. mean within
       buffer, distance to nearest feature, kernel density weighted average), so list
-      one of each where both apply.
+      one of each where both apply. MEAN_WITHIN_CIRCULAR_BUFFER requires buffer_radii_m.
+      MEAN_WITHIN_NETWORK_BUFFER requires network_mode and network_distance_m or network_time_min.
+      KERNEL_DENSITY_WEIGHTED_AVERAGE requires kernel_bandwidth_m and kernel_grid_resolution_m.
+      NOT_APPLICABLE is only for origin = QUESTIONNAIRE and is not combined with other
+      values.
     title: Summary Statistic / Aggregation Method used by cohort
     from_schema: https://w3id.org/ga4gh/exposure-linkage
     slot_uri: expo:aggregation
@@ -2442,6 +2489,7 @@ slots:
     - Relinkage
     range: string
     required: true
+    pattern: \S
   person__name:
     name: person__name
     from_schema: https://w3id.org/ga4gh/exposure-linkage
@@ -2536,7 +2584,8 @@ classes:
         name: linkage
         description: 'For questionnaire / self-report data there is no separate step
           linking environmental data to participants: use NOT_APPLICABLE for spatial_linkage_unit,
-          operation and aggregation.'
+          operation and aggregation. NOT_APPLICABLE is only allowed when source_data.origin
+          = QUESTIONNAIRE.'
         range: Linkage
         required: true
         inlined: true
@@ -2549,6 +2598,45 @@ classes:
         multivalued: true
         inlined_as_list: true
     class_uri: expo:ExposureLinkageRecord
+    rules:
+    - preconditions:
+        slot_conditions:
+          linkage:
+            name: linkage
+            range_expression:
+              slot_conditions:
+                spatial_linkage_unit:
+                  name: spatial_linkage_unit
+                  equals_string: NOT_APPLICABLE
+      postconditions:
+        slot_conditions:
+          source_data:
+            name: source_data
+            range_expression:
+              slot_conditions:
+                origin:
+                  name: origin
+                  equals_string: QUESTIONNAIRE
+      description: NOT_APPLICABLE spatial linkage unit is only for questionnaire data.
+    - preconditions:
+        slot_conditions:
+          linkage:
+            name: linkage
+            range_expression:
+              slot_conditions:
+                operation:
+                  name: operation
+                  equals_string: NOT_APPLICABLE
+      postconditions:
+        slot_conditions:
+          source_data:
+            name: source_data
+            range_expression:
+              slot_conditions:
+                origin:
+                  name: origin
+                  equals_string: QUESTIONNAIRE
+      description: NOT_APPLICABLE linkage operation is only for questionnaire data.
   Cohort:
     name: Cohort
     definition_uri: https://w3id.org/ga4gh/exposure-linkage/Cohort
@@ -2566,10 +2654,12 @@ classes:
           this exposure data, e.g. UK Biobank.
         title: Cohort / Study Name / Exposure Resource
         required: true
+        pattern: \S
       acronym:
         name: acronym
         description: The acronym of the cohort or study, e.g. UKB.
         required: true
+        pattern: \S
       collection_countries:
         name: collection_countries
         description: The country or countries in which study participants were recruited
@@ -2609,11 +2699,12 @@ classes:
           NO2, PM2.5, O3, Lden, NDVI, LST, or a sociodemographic index name.
         title: Exposure Variable Name
         required: true
+        pattern: \S
       ontology_terms:
         name: ontology_terms
         description: 'Ontology terms for the exposure variable, if available. Include
-          all relevant terms. Chemicals: INCHIKEY (preferred), PUBCHEM, DTXSID, CAS.
-          Physical/environmental: ExO, ENVO, MESH. Leave out if there is no standard
+          all relevant terms. Chemicals: INCHIKEY (preferred), CHEBI, DTXSID, PUBCHEM,
+          CAS. Physical/environmental: ExO, ENVO, MESH. Leave out if there is no standard
           ID.'
         title: Ontology/Taxonomy Term ID
         range: CURIE
@@ -2680,10 +2771,12 @@ classes:
           exposure estimates, so the version is recorded separately.
         title: Model / Dataset Name and Version
         required: true
+        pattern: \S
       dataset_version:
         name: dataset_version
         description: Version number or release year, e.g. 2.0, 006, 2023.
         required: true
+        pattern: \S
       dataset_version_date:
         name: dataset_version_date
         description: Model / dataset version date, YYYY or YYYY-MM.
@@ -2758,12 +2851,14 @@ classes:
         name: uncertainty
         description: Whether the exposure model or dataset provides quantified uncertainty
           estimates for individual predictions (per grid cell or location estimate),
-          and if so, the form they take. Not the same as the validation metrics, which
-          describe overall model performance.
+          and if so, the form they take. List one entry per form where several are
+          provided (e.g. SD and 95% prediction interval). Not the same as the validation
+          metrics, which describe overall model performance.
         title: Uncertainty / Prediction Measures
         range: Uncertainty
         recommended: true
-        inlined: true
+        multivalued: true
+        inlined_as_list: true
     class_uri: expo:SourceDataset
     rules:
     - preconditions:
@@ -2826,8 +2921,10 @@ classes:
         description: Bibliographic citation, e.g. Author et al. (YYYY). Journal.
       used_for_linkage:
         name: used_for_linkage
-        description: true for the data used to link (the * in the spreadsheet).
+        description: true for the data used to link (the * in the spreadsheet). Mark
+          at least one citation.
         range: boolean
+        recommended: true
     class_uri: expo:Citation
     rules:
     - preconditions:
@@ -2896,6 +2993,7 @@ classes:
     from_schema: https://w3id.org/ga4gh/exposure-linkage
     slots:
     - spatialResolution__type
+    - spatialResolution__type_other
     - spatialResolution__cell_width
     - spatialResolution__cell_height
     - spatialResolution__admin_unit_name
@@ -2905,6 +3003,9 @@ classes:
         name: type
         range: SpatialResolutionTypeEnum
         required: true
+      type_other:
+        name: type_other
+        description: Required when type = OTHER.
       cell_width:
         name: cell_width
         description: For GRID_METRIC (metres) or GRID_DEGREE (degrees).
@@ -2922,6 +3023,17 @@ classes:
         range: integer
     class_uri: expo:SpatialResolution
     rules:
+    - preconditions:
+        slot_conditions:
+          type:
+            name: type
+            equals_string: OTHER
+      postconditions:
+        slot_conditions:
+          type_other:
+            name: type_other
+            required: true
+      description: OTHER spatial resolution type must be specified.
     - preconditions:
         slot_conditions:
           type:
@@ -3010,6 +3122,7 @@ classes:
     - validationMetric__metric
     - validationMetric__metric_other
     - validationMetric__validation_design
+    - validationMetric__validation_design_other
     - validationMetric__value
     - validationMetric__unit
     attributes:
@@ -3024,6 +3137,10 @@ classes:
         name: validation_design
         description: Required for R2 (LOOCV, independent test set, temporal or overall).
         range: ValidationDesignEnum
+      validation_design_other:
+        name: validation_design_other
+        description: Required when validation_design = OTHER, e.g. spatial blocked
+          cross-validation.
       value:
         name: value
         range: float
@@ -3045,6 +3162,17 @@ classes:
             name: metric_other
             required: true
       description: OTHER metric must be specified.
+    - preconditions:
+        slot_conditions:
+          validation_design:
+            name: validation_design
+            equals_string: OTHER
+      postconditions:
+        slot_conditions:
+          validation_design_other:
+            name: validation_design_other
+            required: true
+      description: OTHER validation design must be specified.
     - preconditions:
         slot_conditions:
           metric:
@@ -3300,7 +3428,11 @@ classes:
           raw exposure data before assignment to participants. Covers both temporal
           aggregation (e.g. annual mean, daily maximum) and spatial aggregation (e.g.
           mean within buffer, distance to nearest feature, kernel density weighted
-          average), so list one of each where both apply.
+          average), so list one of each where both apply. MEAN_WITHIN_CIRCULAR_BUFFER
+          requires buffer_radii_m. MEAN_WITHIN_NETWORK_BUFFER requires network_mode
+          and network_distance_m or network_time_min. KERNEL_DENSITY_WEIGHTED_AVERAGE
+          requires kernel_bandwidth_m and kernel_grid_resolution_m. NOT_APPLICABLE
+          is only for origin = QUESTIONNAIRE and is not combined with other values.
         title: Summary Statistic / Aggregation Method used by cohort
         range: AggregationEnum
         required: true
@@ -3618,6 +3750,7 @@ classes:
         name: reason
         description: Brief description of the reason.
         required: true
+        pattern: \S
     class_uri: expo:Relinkage
   Person:
     name: Person
@@ -3648,6 +3781,6 @@ classes:
     class_uri: expo:Person
 metamodel_version: 1.12.0
 source_file: exposure_linkage.yaml
-source_file_date: '2026-12-22T12:24:33'
-source_file_size: 45456
+source_file_date: '2026-12-22T13:25:17'
+source_file_size: 48462
 

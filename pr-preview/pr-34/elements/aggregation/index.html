@@ -486,7 +486,7 @@
 
 
 <h1 id="slot-summary-statistic-aggregation-method-used-by-cohort-aggregation">Slot: Summary Statistic / Aggregation Method used by cohort (aggregation)</h1>
-<p><em>The statistical summary or aggregation methods applied to the raw exposure data before assignment to participants. Covers both temporal aggregation (e.g. annual mean, daily maximum) and spatial aggregation (e.g. mean within buffer, distance to nearest feature, kernel density weighted average), so list one of each where both apply.</em></p>
+<p><em>The statistical summary or aggregation methods applied to the raw exposure data before assignment to participants. Covers both temporal aggregation (e.g. annual mean, daily maximum) and spatial aggregation (e.g. mean within buffer, distance to nearest feature, kernel density weighted average), so list one of each where both apply. MEAN_WITHIN_CIRCULAR_BUFFER requires buffer_radii_m. MEAN_WITHIN_NETWORK_BUFFER requires network_mode and network_distance_m or network_time_min. KERNEL_DENSITY_WEIGHTED_AVERAGE requires kernel_bandwidth_m and kernel_grid_resolution_m. NOT_APPLICABLE is only for origin = QUESTIONNAIRE and is not combined with other values.</em></p>
 <div>
 <p>URI: <a href="https://w3id.org/ga4gh/exposure-linkage/aggregation">expo:aggregation</a></p>
 <!-- no inheritance hierarchy -->
@@ -599,7 +599,10 @@
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">data before assignment to participants. Covers both temporal aggregation (e.g. annual</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">mean, daily maximum) and spatial aggregation (e.g. mean within buffer, distance</span>
 <span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">to nearest feature, kernel density weighted average), so list one of each where</span>
-<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">both apply.</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">both apply. MEAN_WITHIN_CIRCULAR_BUFFER requires buffer_radii_m. MEAN_WITHIN_NETWORK_BUFFER</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">requires network_mode and network_distance_m or network_time_min. KERNEL_DENSITY_WEIGHTED_AVERAGE</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">requires kernel_bandwidth_m and kernel_grid_resolution_m. NOT_APPLICABLE is only</span>
+<span class="w">  </span><span class="l l-Scalar l-Scalar-Plain">for origin = QUESTIONNAIRE and is not combined with other values.</span>
 <span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Summary Statistic / Aggregation Method used by cohort</span>
 <span class="nt">from_schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://w3id.org/ga4gh/exposure-linkage</span>
 <span class="nt">rank</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span>

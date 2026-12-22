@@ -107,7 +107,7 @@
                     ]
                 },
                 "used_for_linkage": {
-                    "description": "true for the data used to link (the * in the spreadsheet).",
+                    "description": "true for the data used to link (the * in the spreadsheet). Mark at least one citation.",
                     "type": [
                         "boolean",
                         "null"
@@ -131,6 +131,7 @@
             "properties": {
                 "acronym": {
                     "description": "The acronym of the cohort or study, e.g. UKB.",
+                    "pattern": "\\S",
                     "type": "string"
                 },
                 "collection_countries": {
@@ -143,6 +144,7 @@
                 },
                 "name": {
                     "description": "The full name of the cohort or study that collected or linked this exposure data, e.g. UK Biobank.",
+                    "pattern": "\\S",
                     "type": "string"
                 }
             },
@@ -476,6 +478,84 @@
         },
         "ExposureLinkageRecord": {
             "additionalProperties": false,
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "linkage": {
+                                "allOf": [
+                                    {
+                                        "properties": {
+                                            "spatial_linkage_unit": {
+                                                "const": "NOT_APPLICABLE"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "linkage"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "source_data": {
+                                "allOf": [
+                                    {
+                                        "properties": {
+                                            "origin": {
+                                                "const": "QUESTIONNAIRE"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "source_data"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "linkage": {
+                                "allOf": [
+                                    {
+                                        "properties": {
+                                            "operation": {
+                                                "const": "NOT_APPLICABLE"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "linkage"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "source_data": {
+                                "allOf": [
+                                    {
+                                        "properties": {
+                                            "origin": {
+                                                "const": "QUESTIONNAIRE"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "source_data"
+                        ]
+                    }
+                }
+            ],
             "description": "One exposure variable linked to one cohort.",
             "properties": {
                 "cohort": {
@@ -500,7 +580,7 @@
                 },
                 "linkage": {
                     "$ref": "#/$defs/Linkage",
-                    "description": "For questionnaire / self-report data there is no separate step linking environmental data to participants: use NOT_APPLICABLE for spatial_linkage_unit, operation and aggregation."
+                    "description": "For questionnaire / self-report data there is no separate step linking environmental data to participants: use NOT_APPLICABLE for spatial_linkage_unit, operation and aggregation. NOT_APPLICABLE is only allowed when source_data.origin = QUESTIONNAIRE."
                 },
                 "source_data": {
                     "$ref": "#/$defs/SourceDataset"
@@ -543,11 +623,13 @@
                 },
                 "name": {
                     "description": "The specific, standardised name of the individual exposure variable being described, mapped where possible to an ontology or taxonomy, e.g. NO2, PM2.5, O3, Lden, NDVI, LST, or a sociodemographic index name.",
+                    "pattern": "\\S",
                     "type": "string"
                 },
                 "ontology_terms": {
-                    "description": "Ontology terms for the exposure variable, if available. Include all relevant terms. Chemicals: INCHIKEY (preferred), PUBCHEM, DTXSID, CAS. Physical/environmental: ExO, ENVO, MESH. Leave out if there is no standard ID.",
+                    "description": "Ontology terms for the exposure variable, if available. Include all relevant terms. Chemicals: INCHIKEY (preferred), CHEBI, DTXSID, PUBCHEM, CAS. Physical/environmental: ExO, ENVO, MESH. Leave out if there is no standard ID.",
                     "items": {
+                        "pattern": "^[A-Za-z][A-Za-z0-9_.]*:\\S+$",
                         "type": "string"
                     },
                     "type": [
@@ -557,6 +639,7 @@
                 },
                 "unit": {
                     "description": "The physical or index unit in which the exposure value is expressed. Use UCUM symbols where applicable. N/A for categorical variables.",
+                    "pattern": "\\S",
                     "type": "string"
                 }
             },
@@ -1037,7 +1120,7 @@
             "description": "How exposure values were assigned to participants.",
             "properties": {
                 "aggregation": {
-                    "description": "The statistical summary or aggregation methods applied to the raw exposure data before assignment to participants. Covers both temporal aggregation (e.g. annual mean, daily maximum) and spatial aggregation (e.g. mean within buffer, distance to nearest feature, kernel density weighted average), so list one of each where both apply.",
+                    "description": "The statistical summary or aggregation methods applied to the raw exposure data before assignment to participants. Covers both temporal aggregation (e.g. annual mean, daily maximum) and spatial aggregation (e.g. mean within buffer, distance to nearest feature, kernel density weighted average), so list one of each where both apply. MEAN_WITHIN_CIRCULAR_BUFFER requires buffer_radii_m. MEAN_WITHIN_NETWORK_BUFFER requires network_mode and network_distance_m or network_time_min. KERNEL_DENSITY_WEIGHTED_AVERAGE requires kernel_bandwidth_m and kernel_grid_resolution_m. NOT_APPLICABLE is only for origin = QUESTIONNAIRE and is not combined with other values.",
                     "items": {
                         "$ref": "#/$defs/AggregationEnum"
                     },
@@ -1367,6 +1450,7 @@
                 },
                 "orcid": {
                     "description": "e.g. ORCID:0000-0002-1825-0097",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.]*:\\S+$",
                     "type": [
                         "string",
                         "null"
@@ -1397,6 +1481,7 @@
                 },
                 "reason": {
                     "description": "Brief description of the reason.",
+                    "pattern": "\\S",
                     "type": "string"
                 }
             },
@@ -1496,10 +1581,12 @@
                 },
                 "dataset_name": {
                     "description": "The specific model, product, or dataset name, e.g. ELAPSE LUR, ERA5, MODIS MOD13A3. Multiple versions of the same model produce different exposure estimates, so the version is recorded separately.",
+                    "pattern": "\\S",
                     "type": "string"
                 },
                 "dataset_version": {
                     "description": "Version number or release year, e.g. 2.0, 006, 2023.",
+                    "pattern": "\\S",
                     "type": "string"
                 },
                 "dataset_version_date": {
@@ -1544,15 +1631,14 @@
                     ]
                 },
                 "uncertainty": {
-                    "anyOf": [
-                        {
-                            "$ref": "#/$defs/Uncertainty"
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
-                    "description": "Whether the exposure model or dataset provides quantified uncertainty estimates for individual predictions (per grid cell or location estimate), and if so, the form they take. Not the same as the validation metrics, which describe overall model performance."
+                    "description": "Whether the exposure model or dataset provides quantified uncertainty estimates for individual predictions (per grid cell or location estimate), and if so, the form they take. List one entry per form where several are provided (e.g. SD and 95% prediction interval). Not the same as the validation metrics, which describe overall model performance.",
+                    "items": {
+                        "$ref": "#/$defs/Uncertainty"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
                 },
                 "update_frequency": {
                     "description": "Required when temporal_resolution = PERIODIC_UPDATE, e.g. every 5 years.",
@@ -1612,6 +1698,26 @@
         "SpatialResolution": {
             "additionalProperties": false,
             "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "OTHER"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "type_other": {}
+                        },
+                        "required": [
+                            "type_other"
+                        ]
+                    }
+                },
                 {
                     "if": {
                         "properties": {
@@ -1709,6 +1815,13 @@
                 },
                 "type": {
                     "$ref": "#/$defs/SpatialResolutionTypeEnum"
+                },
+                "type_other": {
+                    "description": "Required when type = OTHER.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
                 }
             },
             "required": [
@@ -1724,7 +1837,8 @@
                 "GRID_DEGREE",
                 "ADMINISTRATIVE_UNIT",
                 "POINT_ADDRESS",
-                "POINT_GPS"
+                "POINT_GPS",
+                "OTHER"
             ],
             "title": "SpatialResolutionTypeEnum",
             "type": "string"
@@ -1904,6 +2018,7 @@
                 },
                 "unit": {
                     "description": "Required for SD_PER_UNIT and PREDICTION_INTERVAL_95.",
+                    "pattern": "\\S",
                     "type": [
                         "string",
                         "null"
@@ -1950,7 +2065,8 @@
                 "INDEPENDENT_TEST_SET_SPATIAL",
                 "TEMPORAL",
                 "OVERALL",
-                "GROUND_MONITOR_COMPARISON"
+                "GROUND_MONITOR_COMPARISON",
+                "OTHER"
             ],
             "title": "ValidationDesignEnum",
             "type": "string"
@@ -1975,6 +2091,26 @@
                         },
                         "required": [
                             "metric_other"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "validation_design": {
+                                "const": "OTHER"
+                            }
+                        },
+                        "required": [
+                            "validation_design"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "validation_design_other": {}
+                        },
+                        "required": [
+                            "validation_design_other"
                         ]
                     }
                 },
@@ -2053,6 +2189,7 @@
                 },
                 "unit": {
                     "description": "Required for RMSE and mean bias; omit for R2, r and percentages.",
+                    "pattern": "\\S",
                     "type": [
                         "string",
                         "null"
@@ -2068,6 +2205,13 @@
                         }
                     ],
                     "description": "Required for R2 (LOOCV, independent test set, temporal or overall)."
+                },
+                "validation_design_other": {
+                    "description": "Required when validation_design = OTHER, e.g. spatial blocked cross-validation.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
                 },
                 "value": {
                     "type": "number"
