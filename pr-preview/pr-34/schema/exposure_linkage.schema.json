@@ -1,0 +1,2118 @@
+{
+    "$defs": {
+        "AggregationEnum": {
+            "description": "",
+            "enum": [
+                "ANNUAL_MEAN",
+                "MONTHLY_MEAN",
+                "DAILY_MEAN",
+                "DAILY_MAX",
+                "DAILY_MIN",
+                "EIGHT_HOUR_MEAN",
+                "WARM_SEASON_MEAN",
+                "COLD_SEASON_MEAN",
+                "NIGHT_TIME_MEAN",
+                "MULTI_YEAR_MEAN",
+                "CUMULATIVE_SUM",
+                "PERCENTILE",
+                "PRESENCE_ABSENCE",
+                "DISTANCE_TO_NEAREST",
+                "COUNT_WITHIN_BUFFER",
+                "COMPOSITE_INDEX",
+                "RAW_TIME_SERIES",
+                "MEAN_WITHIN_CIRCULAR_BUFFER",
+                "MEAN_WITHIN_NETWORK_BUFFER",
+                "KERNEL_DENSITY_WEIGHTED_AVERAGE",
+                "OTHER",
+                "NOT_APPLICABLE"
+            ],
+            "title": "AggregationEnum",
+            "type": "string"
+        },
+        "CentroidWeightingEnum": {
+            "description": "",
+            "enum": [
+                "GEOMETRIC",
+                "POPULATION_WEIGHTED"
+            ],
+            "title": "CentroidWeightingEnum",
+            "type": "string"
+        },
+        "Citation": {
+            "additionalProperties": false,
+            "anyOf": [
+                {
+                    "properties": {
+                        "doi": {}
+                    },
+                    "required": [
+                        "doi"
+                    ]
+                },
+                {
+                    "properties": {
+                        "url": {}
+                    },
+                    "required": [
+                        "url"
+                    ]
+                },
+                {
+                    "properties": {
+                        "text": {}
+                    },
+                    "required": [
+                        "text"
+                    ]
+                }
+            ],
+            "description": "",
+            "if": {
+                "properties": {
+                    "url": {}
+                },
+                "required": [
+                    "url"
+                ]
+            },
+            "properties": {
+                "accessed": {
+                    "description": "Access date, YYYY-MM-DD. Required when url is given.",
+                    "format": "date",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "doi": {
+                    "description": "DOI (preferred), e.g. doi:10.1234/abcd or 10.1234/abcd.",
+                    "pattern": "^(doi:)?10\\.\\d{4,9}/\\S+$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "text": {
+                    "description": "Bibliographic citation, e.g. Author et al. (YYYY). Journal.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "url": {
+                    "format": "uri",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "used_for_linkage": {
+                    "description": "true for the data used to link (the * in the spreadsheet).",
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                }
+            },
+            "then": {
+                "properties": {
+                    "accessed": {}
+                },
+                "required": [
+                    "accessed"
+                ]
+            },
+            "title": "Citation",
+            "type": "object"
+        },
+        "Cohort": {
+            "additionalProperties": false,
+            "description": "The cohort or study that collected or linked this exposure data.",
+            "properties": {
+                "acronym": {
+                    "description": "The acronym of the cohort or study, e.g. UKB.",
+                    "type": "string"
+                },
+                "collection_countries": {
+                    "description": "The country or countries in which study participants were recruited and/or in which the environmental exposure data were collected. Use ISO 3166-1 alpha-2 codes.",
+                    "items": {
+                        "$ref": "#/$defs/CountryCodeEnum"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "name": {
+                    "description": "The full name of the cohort or study that collected or linked this exposure data, e.g. UK Biobank.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "name",
+                "acronym",
+                "collection_countries"
+            ],
+            "title": "Cohort",
+            "type": "object"
+        },
+        "CountryCodeEnum": {
+            "description": "ISO 3166-1 alpha-2, officially assigned codes (GB, not UK).",
+            "enum": [
+                "AD",
+                "AE",
+                "AF",
+                "AG",
+                "AI",
+                "AL",
+                "AM",
+                "AO",
+                "AQ",
+                "AR",
+                "AS",
+                "AT",
+                "AU",
+                "AW",
+                "AX",
+                "AZ",
+                "BA",
+                "BB",
+                "BD",
+                "BE",
+                "BF",
+                "BG",
+                "BH",
+                "BI",
+                "BJ",
+                "BL",
+                "BM",
+                "BN",
+                "BO",
+                "BQ",
+                "BR",
+                "BS",
+                "BT",
+                "BV",
+                "BW",
+                "BY",
+                "BZ",
+                "CA",
+                "CC",
+                "CD",
+                "CF",
+                "CG",
+                "CH",
+                "CI",
+                "CK",
+                "CL",
+                "CM",
+                "CN",
+                "CO",
+                "CR",
+                "CU",
+                "CV",
+                "CW",
+                "CX",
+                "CY",
+                "CZ",
+                "DE",
+                "DJ",
+                "DK",
+                "DM",
+                "DO",
+                "DZ",
+                "EC",
+                "EE",
+                "EG",
+                "EH",
+                "ER",
+                "ES",
+                "ET",
+                "FI",
+                "FJ",
+                "FK",
+                "FM",
+                "FO",
+                "FR",
+                "GA",
+                "GB",
+                "GD",
+                "GE",
+                "GF",
+                "GG",
+                "GH",
+                "GI",
+                "GL",
+                "GM",
+                "GN",
+                "GP",
+                "GQ",
+                "GR",
+                "GS",
+                "GT",
+                "GU",
+                "GW",
+                "GY",
+                "HK",
+                "HM",
+                "HN",
+                "HR",
+                "HT",
+                "HU",
+                "ID",
+                "IE",
+                "IL",
+                "IM",
+                "IN",
+                "IO",
+                "IQ",
+                "IR",
+                "IS",
+                "IT",
+                "JE",
+                "JM",
+                "JO",
+                "JP",
+                "KE",
+                "KG",
+                "KH",
+                "KI",
+                "KM",
+                "KN",
+                "KP",
+                "KR",
+                "KW",
+                "KY",
+                "KZ",
+                "LA",
+                "LB",
+                "LC",
+                "LI",
+                "LK",
+                "LR",
+                "LS",
+                "LT",
+                "LU",
+                "LV",
+                "LY",
+                "MA",
+                "MC",
+                "MD",
+                "ME",
+                "MF",
+                "MG",
+                "MH",
+                "MK",
+                "ML",
+                "MM",
+                "MN",
+                "MO",
+                "MP",
+                "MQ",
+                "MR",
+                "MS",
+                "MT",
+                "MU",
+                "MV",
+                "MW",
+                "MX",
+                "MY",
+                "MZ",
+                "NA",
+                "NC",
+                "NE",
+                "NF",
+                "NG",
+                "NI",
+                "NL",
+                "NO",
+                "NP",
+                "NR",
+                "NU",
+                "NZ",
+                "OM",
+                "PA",
+                "PE",
+                "PF",
+                "PG",
+                "PH",
+                "PK",
+                "PL",
+                "PM",
+                "PN",
+                "PR",
+                "PS",
+                "PT",
+                "PW",
+                "PY",
+                "QA",
+                "RE",
+                "RO",
+                "RS",
+                "RU",
+                "RW",
+                "SA",
+                "SB",
+                "SC",
+                "SD",
+                "SE",
+                "SG",
+                "SH",
+                "SI",
+                "SJ",
+                "SK",
+                "SL",
+                "SM",
+                "SN",
+                "SO",
+                "SR",
+                "SS",
+                "ST",
+                "SV",
+                "SX",
+                "SY",
+                "SZ",
+                "TC",
+                "TD",
+                "TF",
+                "TG",
+                "TH",
+                "TJ",
+                "TK",
+                "TL",
+                "TM",
+                "TN",
+                "TO",
+                "TR",
+                "TT",
+                "TV",
+                "TW",
+                "TZ",
+                "UA",
+                "UG",
+                "UM",
+                "US",
+                "UY",
+                "UZ",
+                "VA",
+                "VC",
+                "VE",
+                "VG",
+                "VI",
+                "VN",
+                "VU",
+                "WF",
+                "WS",
+                "YE",
+                "YT",
+                "ZA",
+                "ZM",
+                "ZW"
+            ],
+            "title": "CountryCodeEnum",
+            "type": "string"
+        },
+        "CoverageUnitEnum": {
+            "description": "",
+            "enum": [
+                "PARTICIPANTS",
+                "HOUSEHOLDS",
+                "CLINICAL_SITES",
+                "HOSPITALS",
+                "GEOGRAPHIC_UNITS"
+            ],
+            "title": "CoverageUnitEnum",
+            "type": "string"
+        },
+        "DataOriginEnum": {
+            "description": "",
+            "enum": [
+                "MONITORING_STATION",
+                "LAND_USE_REGRESSION",
+                "CHEMICAL_TRANSPORT_MODEL",
+                "SATELLITE_DERIVED",
+                "PERSONAL_MONITOR",
+                "QUESTIONNAIRE",
+                "ADMINISTRATIVE_RECORD",
+                "REANALYSIS",
+                "OTHER"
+            ],
+            "title": "DataOriginEnum",
+            "type": "string"
+        },
+        "ExposureDomainEnum": {
+            "description": "",
+            "enum": [
+                "AIR_POLLUTION",
+                "CLIMATE_WEATHER",
+                "GREEN_SPACE",
+                "BLUE_SPACE",
+                "NOISE",
+                "SOCIODEMOGRAPHIC",
+                "BUILT_ENVIRONMENT",
+                "WATER_QUALITY",
+                "LIGHT_POLLUTION",
+                "BIODIVERSITY",
+                "INDOOR_HOME_ENVIRONMENT",
+                "OTHER"
+            ],
+            "title": "ExposureDomainEnum",
+            "type": "string"
+        },
+        "ExposureLinkageCollection": {
+            "additionalProperties": false,
+            "description": "Container so one file can hold many records.",
+            "properties": {
+                "records": {
+                    "items": {
+                        "$ref": "#/$defs/ExposureLinkageRecord"
+                    },
+                    "type": "array"
+                }
+            },
+            "required": [
+                "records"
+            ],
+            "title": "ExposureLinkageCollection",
+            "type": "object"
+        },
+        "ExposureLinkageRecord": {
+            "additionalProperties": false,
+            "description": "One exposure variable linked to one cohort.",
+            "properties": {
+                "cohort": {
+                    "$ref": "#/$defs/Cohort"
+                },
+                "creators": {
+                    "description": "Main researchers involved.",
+                    "items": {
+                        "$ref": "#/$defs/Person"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "exposure": {
+                    "$ref": "#/$defs/ExposureVariable"
+                },
+                "id": {
+                    "description": "Stable record identifier, e.g. UKB-NO2-ELAPSE-2010.",
+                    "type": "string"
+                },
+                "linkage": {
+                    "$ref": "#/$defs/Linkage",
+                    "description": "For questionnaire / self-report data there is no separate step linking environmental data to participants: use NOT_APPLICABLE for spatial_linkage_unit, operation and aggregation."
+                },
+                "source_data": {
+                    "$ref": "#/$defs/SourceDataset"
+                }
+            },
+            "required": [
+                "id",
+                "cohort",
+                "exposure",
+                "source_data",
+                "linkage"
+            ],
+            "title": "ExposureLinkageRecord",
+            "type": "object"
+        },
+        "ExposureVariable": {
+            "additionalProperties": false,
+            "description": "",
+            "if": {
+                "properties": {
+                    "domain": {
+                        "const": "OTHER"
+                    }
+                },
+                "required": [
+                    "domain"
+                ]
+            },
+            "properties": {
+                "domain": {
+                    "$ref": "#/$defs/ExposureDomainEnum",
+                    "description": "The top-level category of the exposure. Classifies the type of environmental stressor."
+                },
+                "domain_other": {
+                    "description": "Required when domain = OTHER.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "name": {
+                    "description": "The specific, standardised name of the individual exposure variable being described, mapped where possible to an ontology or taxonomy, e.g. NO2, PM2.5, O3, Lden, NDVI, LST, or a sociodemographic index name.",
+                    "type": "string"
+                },
+                "ontology_terms": {
+                    "description": "Ontology terms for the exposure variable, if available. Include all relevant terms. Chemicals: INCHIKEY (preferred), PUBCHEM, DTXSID, CAS. Physical/environmental: ExO, ENVO, MESH. Leave out if there is no standard ID.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "unit": {
+                    "description": "The physical or index unit in which the exposure value is expressed. Use UCUM symbols where applicable. N/A for categorical variables.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "domain",
+                "name",
+                "unit"
+            ],
+            "then": {
+                "properties": {
+                    "domain_other": {}
+                },
+                "required": [
+                    "domain_other"
+                ]
+            },
+            "title": "ExposureVariable",
+            "type": "object"
+        },
+        "ExposureWindowEnum": {
+            "description": "",
+            "enum": [
+                "YEAR_BEFORE_RECRUITMENT",
+                "N_YEARS_BEFORE_INDEX",
+                "PRENATAL",
+                "PERICONCEPTION",
+                "INFANCY",
+                "EARLY_CHILDHOOD",
+                "ADOLESCENCE",
+                "LIFETIME_CUMULATIVE",
+                "TIME_VARYING_ANNUAL",
+                "CRITICAL_WINDOW",
+                "OTHER"
+            ],
+            "title": "ExposureWindowEnum",
+            "type": "string"
+        },
+        "GeocodingPrecisionEnum": {
+            "description": "",
+            "enum": [
+                "BUILDING",
+                "PARCEL",
+                "STREET",
+                "POSTCODE_CENTROID",
+                "CENSUS_UNIT_CENTROID",
+                "MIXED",
+                "UNKNOWN",
+                "OTHER"
+            ],
+            "title": "GeocodingPrecisionEnum",
+            "type": "string"
+        },
+        "GeographicCoverage": {
+            "additionalProperties": false,
+            "description": "",
+            "if": {
+                "properties": {
+                    "scope": {
+                        "const": "COUNTRIES_OR_REGIONS"
+                    }
+                },
+                "required": [
+                    "scope"
+                ]
+            },
+            "properties": {
+                "description": {
+                    "description": "Optional region description, e.g. \"UK-wide\", \"multiple provinces\".",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "regions": {
+                    "description": "ISO 3166-1 alpha-2 country codes or ISO 3166-2 subdivisions (e.g. US-NC). Required when scope = COUNTRIES_OR_REGIONS.",
+                    "items": {
+                        "pattern": "^(AD|AE|AF|AG|AI|AL|AM|AO|AQ|AR|AS|AT|AU|AW|AX|AZ|BA|BB|BD|BE|BF|BG|BH|BI|BJ|BL|BM|BN|BO|BQ|BR|BS|BT|BV|BW|BY|BZ|CA|CC|CD|CF|CG|CH|CI|CK|CL|CM|CN|CO|CR|CU|CV|CW|CX|CY|CZ|DE|DJ|DK|DM|DO|DZ|EC|EE|EG|EH|ER|ES|ET|FI|FJ|FK|FM|FO|FR|GA|GB|GD|GE|GF|GG|GH|GI|GL|GM|GN|GP|GQ|GR|GS|GT|GU|GW|GY|HK|HM|HN|HR|HT|HU|ID|IE|IL|IM|IN|IO|IQ|IR|IS|IT|JE|JM|JO|JP|KE|KG|KH|KI|KM|KN|KP|KR|KW|KY|KZ|LA|LB|LC|LI|LK|LR|LS|LT|LU|LV|LY|MA|MC|MD|ME|MF|MG|MH|MK|ML|MM|MN|MO|MP|MQ|MR|MS|MT|MU|MV|MW|MX|MY|MZ|NA|NC|NE|NF|NG|NI|NL|NO|NP|NR|NU|NZ|OM|PA|PE|PF|PG|PH|PK|PL|PM|PN|PR|PS|PT|PW|PY|QA|RE|RO|RS|RU|RW|SA|SB|SC|SD|SE|SG|SH|SI|SJ|SK|SL|SM|SN|SO|SR|SS|ST|SV|SX|SY|SZ|TC|TD|TF|TG|TH|TJ|TK|TL|TM|TN|TO|TR|TT|TV|TW|TZ|UA|UG|UM|US|UY|UZ|VA|VC|VE|VG|VI|VN|VU|WF|WS|YE|YT|ZA|ZM|ZW)(-[A-Z0-9]{1,3})?$",
+                        "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "scope": {
+                    "$ref": "#/$defs/GeographicScopeEnum"
+                }
+            },
+            "required": [
+                "scope"
+            ],
+            "then": {
+                "properties": {
+                    "regions": {
+                        "items": {},
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "regions"
+                ]
+            },
+            "title": "GeographicCoverage",
+            "type": "object"
+        },
+        "GeographicScopeEnum": {
+            "description": "",
+            "enum": [
+                "COUNTRIES_OR_REGIONS",
+                "EU27",
+                "GLOBAL"
+            ],
+            "title": "GeographicScopeEnum",
+            "type": "string"
+        },
+        "Linkage": {
+            "additionalProperties": false,
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "operation": {
+                                "const": "CIRCULAR_BUFFER"
+                            }
+                        },
+                        "required": [
+                            "operation"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "buffer_radii_m": {
+                                "items": {},
+                                "type": "array"
+                            }
+                        },
+                        "required": [
+                            "buffer_radii_m"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "operation": {
+                                "const": "NETWORK_BUFFER"
+                            }
+                        },
+                        "required": [
+                            "operation"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "network_mode": {}
+                        },
+                        "required": [
+                            "network_mode"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "operation": {
+                                "const": "NETWORK_BUFFER"
+                            }
+                        },
+                        "required": [
+                            "operation"
+                        ]
+                    },
+                    "then": {
+                        "anyOf": [
+                            {
+                                "properties": {
+                                    "network_distance_m": {}
+                                },
+                                "required": [
+                                    "network_distance_m"
+                                ]
+                            },
+                            {
+                                "properties": {
+                                    "network_time_min": {}
+                                },
+                                "required": [
+                                    "network_time_min"
+                                ]
+                            }
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "operation": {
+                                "const": "INTERSECTION"
+                            }
+                        },
+                        "required": [
+                            "operation"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "intersection_min_overlap_pct": {}
+                        },
+                        "required": [
+                            "intersection_min_overlap_pct"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "operation": {
+                                "const": "KERNEL_DENSITY_WEIGHTED"
+                            }
+                        },
+                        "required": [
+                            "operation"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "kernel_bandwidth_m": {},
+                            "kernel_grid_resolution_m": {}
+                        },
+                        "required": [
+                            "kernel_bandwidth_m",
+                            "kernel_grid_resolution_m"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "spatial_linkage_unit": {
+                                "const": "POSTCODE_CENTROID"
+                            }
+                        },
+                        "required": [
+                            "spatial_linkage_unit"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "centroid_weighting": {}
+                        },
+                        "required": [
+                            "centroid_weighting"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "spatial_linkage_unit": {
+                                "const": "CENSUS_TRACT_CENTROID"
+                            }
+                        },
+                        "required": [
+                            "spatial_linkage_unit"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "centroid_weighting": {}
+                        },
+                        "required": [
+                            "centroid_weighting"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "spatial_linkage_unit": {
+                                "const": "LSOA_CENTROID"
+                            }
+                        },
+                        "required": [
+                            "spatial_linkage_unit"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "centroid_weighting": {}
+                        },
+                        "required": [
+                            "centroid_weighting"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "spatial_linkage_unit": {
+                                "const": "MUNICIPALITY_CENTROID"
+                            }
+                        },
+                        "required": [
+                            "spatial_linkage_unit"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "centroid_weighting": {}
+                        },
+                        "required": [
+                            "centroid_weighting"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "spatial_linkage_unit": {
+                                "const": "POPULATION_WEIGHTED_CENTROID"
+                            }
+                        },
+                        "required": [
+                            "spatial_linkage_unit"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "centroid_areal_unit": {},
+                            "population_dataset": {}
+                        },
+                        "required": [
+                            "centroid_areal_unit",
+                            "population_dataset"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "spatial_linkage_unit": {
+                                "const": "AREA_WEIGHTED_CENTROID"
+                            }
+                        },
+                        "required": [
+                            "spatial_linkage_unit"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "centroid_areal_unit": {}
+                        },
+                        "required": [
+                            "centroid_areal_unit"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "centroid_weighting": {
+                                "const": "POPULATION_WEIGHTED"
+                            }
+                        },
+                        "required": [
+                            "centroid_weighting"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "population_dataset": {}
+                        },
+                        "required": [
+                            "population_dataset"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "geocoding_precision": {
+                                "const": "OTHER"
+                            }
+                        },
+                        "required": [
+                            "geocoding_precision"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "geocoding_precision_other": {}
+                        },
+                        "required": [
+                            "geocoding_precision_other"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "geocoding_precision": {
+                                "const": "MIXED"
+                            }
+                        },
+                        "required": [
+                            "geocoding_precision"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "geocoding_mixed_breakdown": {}
+                        },
+                        "required": [
+                            "geocoding_mixed_breakdown"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "participant_coverage_pct": {}
+                        },
+                        "required": [
+                            "participant_coverage_pct"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "coverage_unit": {}
+                        },
+                        "required": [
+                            "coverage_unit"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "residential_history": {
+                                "const": "OTHER"
+                            }
+                        },
+                        "required": [
+                            "residential_history"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "residential_history_other": {}
+                        },
+                        "required": [
+                            "residential_history_other"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "residential_history": {
+                                "const": "PARTIAL_HISTORY"
+                            }
+                        },
+                        "required": [
+                            "residential_history"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "residential_history_detail": {}
+                        },
+                        "required": [
+                            "residential_history_detail"
+                        ]
+                    }
+                }
+            ],
+            "description": "How exposure values were assigned to participants.",
+            "properties": {
+                "aggregation": {
+                    "description": "The statistical summary or aggregation methods applied to the raw exposure data before assignment to participants. Covers both temporal aggregation (e.g. annual mean, daily maximum) and spatial aggregation (e.g. mean within buffer, distance to nearest feature, kernel density weighted average), so list one of each where both apply.",
+                    "items": {
+                        "$ref": "#/$defs/AggregationEnum"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "aggregation_other": {
+                    "description": "Required when aggregation includes OTHER.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "aggregation_percentile": {
+                    "description": "N for the Nth percentile. Required when aggregation includes PERCENTILE.",
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "aggregation_years": {
+                    "description": "N years. Required when aggregation includes MULTI_YEAR_MEAN.",
+                    "minimum": 1,
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "buffer_radii_m": {
+                    "description": "Where the exposure is calculated as an aggregate within a buffer around participant locations, the buffer radius in metres. List all if several are reported. Required for CIRCULAR_BUFFER. Leave out for grid-cell-at-address or administrative linkage.",
+                    "items": {
+                        "minimum": 0,
+                        "type": "number"
+                    },
+                    "minItems": 1,
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "centroid_areal_unit": {
+                    "description": "Areal unit of the centroid. Required for POPULATION_WEIGHTED_CENTROID and AREA_WEIGHTED_CENTROID.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "centroid_weighting": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/CentroidWeightingEnum"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Geometric or population-weighted. Required for the postcode, census tract, LSOA and municipality centroids."
+                },
+                "coverage_assessed": {
+                    "description": "false means \"Not assessed\".",
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
+                "coverage_unit": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/CoverageUnitEnum"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Required when participant_coverage_pct is given."
+                },
+                "exposure_window": {
+                    "description": "The temporal windows of exposure hypothesised to be relevant to the health outcome under study. List several where more than one was examined. Not the same as the aggregation applied within that window, or the date coverage of the source dataset.",
+                    "items": {
+                        "$ref": "#/$defs/ExposureWindowEnum"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "exposure_window_detail": {
+                    "description": "Age range or developmental stage. Required when exposure_window includes CRITICAL_WINDOW.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "exposure_window_other": {
+                    "description": "Required when exposure_window includes OTHER.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "exposure_window_years": {
+                    "description": "N years. Required when exposure_window includes N_YEARS_BEFORE_INDEX.",
+                    "minimum": 1,
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "geocoder": {
+                    "description": "The geocoding database and version or release date used to convert participant addresses to coordinates (e.g. StreetMap Premium 2022 Q3, OS AddressBase Plus 2021), or \"Not recorded\".",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "geocoding_mixed_breakdown": {
+                    "description": "For MIXED, the % at each level, e.g. \"80% building, 20% postcode\".",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "geocoding_precision": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/GeocodingPrecisionEnum"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "The positional accuracy of the geocoding process used to link participant addresses to coordinates."
+                },
+                "geocoding_precision_other": {
+                    "description": "Required when geocoding_precision = OTHER.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "intersection_min_overlap_pct": {
+                    "description": "Minimum overlap threshold. Required for INTERSECTION.",
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "kernel_bandwidth_m": {
+                    "description": "Required for KERNEL_DENSITY_WEIGHTED.",
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "kernel_grid_resolution_m": {
+                    "description": "Required for KERNEL_DENSITY_WEIGHTED.",
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "linkage_date": {
+                    "description": "The date on which the exposure data were joined to participant records, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "network_distance_m": {
+                    "description": "Network buffer distance in metres. NETWORK_BUFFER needs this or network_time_min.",
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "network_mode": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/NetworkModeEnum"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Required for NETWORK_BUFFER."
+                },
+                "network_time_min": {
+                    "description": "Network buffer travel time in minutes, e.g. 15 for a 15-min walking network.",
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "operation": {
+                    "$ref": "#/$defs/LinkageOperationEnum",
+                    "description": "The GIS method used to join the environmental data to the participant's spatial unit. The choice of operation embeds assumptions about how participants experience or access their environment (e.g. a circular buffer assumes uniform access in all directions; a network buffer assumes movement along routes)."
+                },
+                "participant_coverage_pct": {
+                    "description": "The percentage of the units in coverage_unit (participants by default) for whom an exposure value could be assigned following the linkage process. 100 for full coverage.",
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "population_dataset": {
+                    "description": "Population dataset used for population-weighted centroids.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "relinkages": {
+                    "description": "Each re-run of the linkage pipeline (e.g. with an updated model version or to correct an error), with its date and reason.",
+                    "items": {
+                        "$ref": "#/$defs/Relinkage"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "residential_history": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/ResidentialHistoryEnum"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Whether participant residential history (address changes over follow-up) was incorporated into time-varying exposure assignment, or whether only the baseline address was used."
+                },
+                "residential_history_detail": {
+                    "description": "Years or waves covered. Required for PARTIAL_HISTORY.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "residential_history_other": {
+                    "description": "Required when residential_history = OTHER.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "spatial_linkage_unit": {
+                    "$ref": "#/$defs/SpatialLinkageUnitEnum",
+                    "description": "The geographic representation of the participant's location used to link environmental data. For areal units (e.g. postcode, census tract), specify the centroid type used and, where population-weighted, the population dataset applied."
+                },
+                "study_area_coverage_pct": {
+                    "description": "Geographic coverage, % of study area.",
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "trimesters": {
+                    "description": "Required when exposure_window includes PRENATAL.",
+                    "items": {
+                        "$ref": "#/$defs/TrimesterEnum"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "spatial_linkage_unit",
+                "operation",
+                "aggregation"
+            ],
+            "title": "Linkage",
+            "type": "object"
+        },
+        "LinkageOperationEnum": {
+            "description": "",
+            "enum": [
+                "POINT_IN_POLYGON",
+                "CIRCULAR_BUFFER",
+                "NETWORK_BUFFER",
+                "NEAREST_FEATURE",
+                "AREAL_INTERPOLATION",
+                "INTERSECTION",
+                "KERNEL_DENSITY_WEIGHTED",
+                "ADMINISTRATIVE_ASSIGNMENT",
+                "NOT_APPLICABLE"
+            ],
+            "title": "LinkageOperationEnum",
+            "type": "string"
+        },
+        "NetworkModeEnum": {
+            "description": "",
+            "enum": [
+                "WALKING",
+                "CYCLING",
+                "DRIVING",
+                "PUBLIC_TRANSPORT"
+            ],
+            "title": "NetworkModeEnum",
+            "type": "string"
+        },
+        "Person": {
+            "additionalProperties": false,
+            "description": "A researcher involved; the spreadsheet asks for the senior investigator's contact email.",
+            "properties": {
+                "email": {
+                    "description": "Contact email.",
+                    "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                    "type": "string"
+                },
+                "name": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "orcid": {
+                    "description": "e.g. ORCID:0000-0002-1825-0097",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "role": {
+                    "description": "e.g. senior investigator",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "email"
+            ],
+            "title": "Person",
+            "type": "object"
+        },
+        "Relinkage": {
+            "additionalProperties": false,
+            "description": "",
+            "properties": {
+                "date": {
+                    "description": "Re-linkage date, YYYY-MM-DD.",
+                    "format": "date",
+                    "type": "string"
+                },
+                "reason": {
+                    "description": "Brief description of the reason.",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "date",
+                "reason"
+            ],
+            "title": "Relinkage",
+            "type": "object"
+        },
+        "ResidentialHistoryEnum": {
+            "description": "",
+            "enum": [
+                "BASELINE_ONLY",
+                "FULL_HISTORY",
+                "PARTIAL_HISTORY",
+                "NOT_APPLICABLE",
+                "UNKNOWN",
+                "OTHER"
+            ],
+            "title": "ResidentialHistoryEnum",
+            "type": "string"
+        },
+        "SourceDataset": {
+            "additionalProperties": false,
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "origin": {
+                                "const": "OTHER"
+                            }
+                        },
+                        "required": [
+                            "origin"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "origin_other": {}
+                        },
+                        "required": [
+                            "origin_other"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "temporal_resolution": {
+                                "const": "OTHER"
+                            }
+                        },
+                        "required": [
+                            "temporal_resolution"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "temporal_resolution_other": {}
+                        },
+                        "required": [
+                            "temporal_resolution_other"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "temporal_resolution": {
+                                "const": "PERIODIC_UPDATE"
+                            }
+                        },
+                        "required": [
+                            "temporal_resolution"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "update_frequency": {}
+                        },
+                        "required": [
+                            "update_frequency"
+                        ]
+                    }
+                }
+            ],
+            "description": "The upstream exposure product (model, satellite, monitors...).",
+            "properties": {
+                "citations": {
+                    "description": "Citable references (DOI, URL, or bibliographic citation) for the dataset or model used to derive the exposure. Where the reported variable is itself derived from an upstream modelled product (e.g. AQI, heat index), include citations for both the upstream source and the product used by the cohort.",
+                    "items": {
+                        "$ref": "#/$defs/Citation"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                },
+                "dataset_name": {
+                    "description": "The specific model, product, or dataset name, e.g. ELAPSE LUR, ERA5, MODIS MOD13A3. Multiple versions of the same model produce different exposure estimates, so the version is recorded separately.",
+                    "type": "string"
+                },
+                "dataset_version": {
+                    "description": "Version number or release year, e.g. 2.0, 006, 2023.",
+                    "type": "string"
+                },
+                "dataset_version_date": {
+                    "description": "Model / dataset version date, YYYY or YYYY-MM.",
+                    "pattern": "^\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?)?$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "geographic_coverage": {
+                    "$ref": "#/$defs/GeographicCoverage",
+                    "description": "The geographic extent over which the exposure data are available."
+                },
+                "origin": {
+                    "$ref": "#/$defs/DataOriginEnum",
+                    "description": "The method by which the underlying environmental data were generated or measured. For modelled products, record the model type here and the model name and version in dataset_name and dataset_version. This field describes the environmental data, not the linkage to participants."
+                },
+                "origin_other": {
+                    "description": "Required when origin = OTHER.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "spatial_resolution": {
+                    "$ref": "#/$defs/SpatialResolution",
+                    "description": "The size of the grid cell, or the geographic unit, at which the exposure is available."
+                },
+                "temporal_coverage": {
+                    "$ref": "#/$defs/TemporalCoverage"
+                },
+                "temporal_resolution": {
+                    "$ref": "#/$defs/TemporalResolutionEnum",
+                    "description": "The finest time grain at which exposure values are natively available in the dataset, before any further aggregation for analysis. Not the same as linkage.aggregation, which records what was used in the analysis."
+                },
+                "temporal_resolution_other": {
+                    "description": "Required when temporal_resolution = OTHER.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "uncertainty": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Uncertainty"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Whether the exposure model or dataset provides quantified uncertainty estimates for individual predictions (per grid cell or location estimate), and if so, the form they take. Not the same as the validation metrics, which describe overall model performance."
+                },
+                "update_frequency": {
+                    "description": "Required when temporal_resolution = PERIODIC_UPDATE, e.g. every 5 years.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "validation_metrics": {
+                    "description": "Whether the exposure model or dataset has been evaluated against ground-based observations or direct measurements, and if so, the reported performance metrics. Validation here refers to evaluation on data not used in model training (e.g. a held-out test set, leave-one-out cross-validation, or an independent monitoring dataset). For LUR models, report spatial R2. Where temporal variation is also modelled, report temporal R2 separately.",
+                    "items": {
+                        "$ref": "#/$defs/ValidationMetric"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "validation_reported": {
+                    "description": "false means \"Not validated / not reported\".",
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "origin",
+                "dataset_name",
+                "dataset_version",
+                "citations",
+                "geographic_coverage",
+                "spatial_resolution",
+                "temporal_coverage",
+                "temporal_resolution"
+            ],
+            "title": "SourceDataset",
+            "type": "object"
+        },
+        "SpatialLinkageUnitEnum": {
+            "description": "",
+            "enum": [
+                "GEOCODED_ADDRESS",
+                "GPS_COORDINATE",
+                "POSTCODE_CENTROID",
+                "CENSUS_TRACT_CENTROID",
+                "LSOA_CENTROID",
+                "MUNICIPALITY_CENTROID",
+                "POPULATION_WEIGHTED_CENTROID",
+                "AREA_WEIGHTED_CENTROID",
+                "GRID_CELL_CONTAINING_ADDRESS",
+                "NOT_APPLICABLE"
+            ],
+            "title": "SpatialLinkageUnitEnum",
+            "type": "string"
+        },
+        "SpatialResolution": {
+            "additionalProperties": false,
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "GRID_METRIC"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "cell_height": {},
+                            "cell_width": {}
+                        },
+                        "required": [
+                            "cell_width",
+                            "cell_height"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "GRID_DEGREE"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "cell_height": {},
+                            "cell_width": {}
+                        },
+                        "required": [
+                            "cell_width",
+                            "cell_height"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "ADMINISTRATIVE_UNIT"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "admin_unit_name": {}
+                        },
+                        "required": [
+                            "admin_unit_name"
+                        ]
+                    }
+                }
+            ],
+            "description": "",
+            "properties": {
+                "admin_unit_approx_population": {
+                    "description": "Approximate size of the administrative unit, in residents.",
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "admin_unit_name": {
+                    "description": "For ADMINISTRATIVE_UNIT, e.g. LSOA, census tract, postal code.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "cell_height": {
+                    "description": "For GRID_METRIC (metres) or GRID_DEGREE (degrees).",
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "cell_width": {
+                    "description": "For GRID_METRIC (metres) or GRID_DEGREE (degrees).",
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "type": {
+                    "$ref": "#/$defs/SpatialResolutionTypeEnum"
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "title": "SpatialResolution",
+            "type": "object"
+        },
+        "SpatialResolutionTypeEnum": {
+            "description": "",
+            "enum": [
+                "GRID_METRIC",
+                "GRID_DEGREE",
+                "ADMINISTRATIVE_UNIT",
+                "POINT_ADDRESS",
+                "POINT_GPS"
+            ],
+            "title": "SpatialResolutionTypeEnum",
+            "type": "string"
+        },
+        "TemporalCoverage": {
+            "additionalProperties": false,
+            "description": "",
+            "if": {
+                "properties": {
+                    "end": {
+                        "const": "Ongoing"
+                    }
+                },
+                "required": [
+                    "end"
+                ]
+            },
+            "properties": {
+                "end": {
+                    "description": "The most recent date or year for which exposure data are available. If the dataset is continuously updated, use Ongoing and record the last confirmed update date in last_updated.",
+                    "pattern": "^(\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?)?|Ongoing)$",
+                    "type": "string"
+                },
+                "last_updated": {
+                    "description": "Last confirmed update date. Required when end = Ongoing.",
+                    "pattern": "^\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?)?$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "start": {
+                    "description": "The earliest date or year for which exposure data are available in this dataset. If the exact date is unknown, use the year only.",
+                    "pattern": "^\\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?)?$",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "start",
+                "end"
+            ],
+            "then": {
+                "properties": {
+                    "last_updated": {}
+                },
+                "required": [
+                    "last_updated"
+                ]
+            },
+            "title": "TemporalCoverage",
+            "type": "object"
+        },
+        "TemporalResolutionEnum": {
+            "description": "",
+            "enum": [
+                "SUB_HOURLY",
+                "HOURLY",
+                "DAILY",
+                "WEEKLY",
+                "MONTHLY",
+                "SEASONAL",
+                "ANNUAL",
+                "MULTI_YEAR_AVERAGE",
+                "EVENT_BASED",
+                "STATIC",
+                "PERIODIC_UPDATE",
+                "OTHER"
+            ],
+            "title": "TemporalResolutionEnum",
+            "type": "string"
+        },
+        "TrimesterEnum": {
+            "description": "",
+            "enum": [
+                "FIRST",
+                "SECOND",
+                "THIRD"
+            ],
+            "title": "TrimesterEnum",
+            "type": "string"
+        },
+        "Uncertainty": {
+            "additionalProperties": false,
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "OTHER"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "type_other": {}
+                        },
+                        "required": [
+                            "type_other"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "SD_PER_UNIT"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "unit": {},
+                            "value": {}
+                        },
+                        "required": [
+                            "value",
+                            "unit"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "PREDICTION_INTERVAL_95"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "lower": {},
+                            "unit": {},
+                            "upper": {}
+                        },
+                        "required": [
+                            "lower",
+                            "upper",
+                            "unit"
+                        ]
+                    }
+                }
+            ],
+            "description": "",
+            "properties": {
+                "carried_to_participant_level": {
+                    "description": "Whether the uncertainty was carried forward to the participant level following linkage.",
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
+                "lower": {
+                    "description": "Required for PREDICTION_INTERVAL_95.",
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "type": {
+                    "$ref": "#/$defs/UncertaintyTypeEnum"
+                },
+                "type_other": {
+                    "description": "Required when type = OTHER.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "unit": {
+                    "description": "Required for SD_PER_UNIT and PREDICTION_INTERVAL_95.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "upper": {
+                    "description": "Required for PREDICTION_INTERVAL_95.",
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
+                "value": {
+                    "description": "Required for SD_PER_UNIT.",
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "title": "Uncertainty",
+            "type": "object"
+        },
+        "UncertaintyTypeEnum": {
+            "description": "",
+            "enum": [
+                "NOT_AVAILABLE",
+                "SD_PER_UNIT",
+                "PREDICTION_INTERVAL_95",
+                "FULL_PREDICTIVE_DISTRIBUTION",
+                "MODEL_LEVEL_RMSE_ONLY",
+                "OTHER"
+            ],
+            "title": "UncertaintyTypeEnum",
+            "type": "string"
+        },
+        "ValidationDesignEnum": {
+            "description": "",
+            "enum": [
+                "LOOCV_SPATIAL",
+                "INDEPENDENT_TEST_SET_SPATIAL",
+                "TEMPORAL",
+                "OVERALL",
+                "GROUND_MONITOR_COMPARISON"
+            ],
+            "title": "ValidationDesignEnum",
+            "type": "string"
+        },
+        "ValidationMetric": {
+            "additionalProperties": false,
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "metric": {
+                                "const": "OTHER"
+                            }
+                        },
+                        "required": [
+                            "metric"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "metric_other": {}
+                        },
+                        "required": [
+                            "metric_other"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "metric": {
+                                "const": "R2"
+                            }
+                        },
+                        "required": [
+                            "metric"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "validation_design": {}
+                        },
+                        "required": [
+                            "validation_design"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "metric": {
+                                "const": "RMSE"
+                            }
+                        },
+                        "required": [
+                            "metric"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "unit": {}
+                        },
+                        "required": [
+                            "unit"
+                        ]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "metric": {
+                                "const": "MEAN_BIAS"
+                            }
+                        },
+                        "required": [
+                            "metric"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "unit": {}
+                        },
+                        "required": [
+                            "unit"
+                        ]
+                    }
+                }
+            ],
+            "description": "",
+            "properties": {
+                "metric": {
+                    "$ref": "#/$defs/ValidationMetricEnum"
+                },
+                "metric_other": {
+                    "description": "Required when metric = OTHER.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "unit": {
+                    "description": "Required for RMSE and mean bias; omit for R2, r and percentages.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "validation_design": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/ValidationDesignEnum"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Required for R2 (LOOCV, independent test set, temporal or overall)."
+                },
+                "value": {
+                    "type": "number"
+                }
+            },
+            "required": [
+                "metric",
+                "value"
+            ],
+            "title": "ValidationMetric",
+            "type": "object"
+        },
+        "ValidationMetricEnum": {
+            "description": "",
+            "enum": [
+                "R2",
+                "RMSE",
+                "NRMSE_PCT",
+                "MEAN_BIAS",
+                "RELATIVE_BIAS_PCT",
+                "PEARSON_R",
+                "OTHER"
+            ],
+            "title": "ValidationMetricEnum",
+            "type": "string"
+        }
+    },
+    "$id": "https://w3id.org/ga4gh/exposure-linkage",
+    "$schema": "https://json-schema.org/draft/2019-09/schema",
+    "additionalProperties": false,
+    "description": "Container so one file can hold many records.",
+    "metamodel_version": "1.12.0",
+    "properties": {
+        "records": {
+            "items": {
+                "$ref": "#/$defs/ExposureLinkageRecord"
+            },
+            "type": "array"
+        }
+    },
+    "required": [
+        "records"
+    ],
+    "title": "exposure_linkage",
+    "type": "object",
+    "version": "0.1.0"
+}
+
