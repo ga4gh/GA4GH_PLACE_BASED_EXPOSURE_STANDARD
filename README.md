@@ -50,17 +50,17 @@ plus `OTHER`, which needs a text in the matching `*_other` field.
 | Country of data collection | `cohort.collection_countries[]` (ISO 3166-1 enum) | Rejects invalid codes such as `UK` |
 | Exposure Domain | `exposure.domain` enum + `domain_other` | "Other (specify)" becomes a required field |
 | Exposure Variable Name | `exposure.name` | |
-| Ontology / Taxonomy Term ID | `exposure.ontology_terms[]` as CURIEs (`INCHIKEY:`, `PUBCHEM:`, `ENVO:`...) | Resolvable identifiers; leave out instead of "N/A" |
+| Ontology / Taxonomy Term ID | `exposure.ontology_terms[]` as CURIEs (`INCHIKEY:`, `CHEBI:`, `DTXSID:`, `ENVO:`...) | Resolvable identifiers; leave out instead of "N/A" |
 | Origin of the data | `source_data.origin` enum + `origin_other` | Also `REANALYSIS` (e.g. ERA5) |
 | Model / Dataset Name and Version | `dataset_name` + `dataset_version` (+ `dataset_version_date`) | Separate fields |
-| Data Source Citation / URL | `citations[]` with `doi`, `url`, `accessed`, `text`, `used_for_linkage` | Replaces semicolon lists and the `*` marker |
+| Data Source Citation / URL | `citations[]` with `doi`, `url`, `accessed`, `text`, `used_for_linkage` (recommended) | Replaces semicolon lists and the `*` marker |
 | Geographic Coverage | `geographic_coverage.scope` + `regions[]` (ISO 3166-1/-2) + `description` | `EU27` and `GLOBAL` as explicit scopes |
-| Spatial Resolution | `spatial_resolution.type` + `cell_width`/`cell_height` or `admin_unit_*` | Numbers instead of "100 m × 100 m" strings |
+| Spatial Resolution | `spatial_resolution.type` + `cell_width`/`cell_height` or `admin_unit_*` + `type_other` | Numbers instead of "100 m × 100 m" strings |
 | Date Coverage - Start / End | `temporal_coverage.start`/`end` (ISO 8601 partial dates, or `Ongoing` for the end) + `last_updated` | |
 | Temporal Resolution | enum + `update_frequency` (e.g. "every 5 years") + `temporal_resolution_other` | |
-| Validation Status | `validation_metrics[]`: `{metric, validation_design, value, unit}` | Metrics can be queried and compared across cohorts |
-| Uncertainty | `uncertainty`: `{type, value, lower, upper, unit, carried_to_participant_level}` | |
-| Unit of Measure | text, UCUM preferred (`ug/m3`, `[ppb]`, `Cel`...), `N/A` for categorical | |
+| Validation Status | `validation_metrics[]`: `{metric, validation_design, validation_design_other, value, unit}` | Metrics can be queried and compared across cohorts |
+| Uncertainty | `uncertainty[]`: `{type, value, lower, upper, unit, carried_to_participant_level}` | One entry per form, e.g. SD and 95% interval |
+| Unit of Measure | non-empty text, UCUM preferred (`ug/m3`, `[ppb]`, `Cel`...), `N/A` for categorical | |
 | Spatial Linkage Unit | enum + `centroid_weighting` + `centroid_areal_unit` + `population_dataset` | "(specify type)" becomes conditional required fields |
 | Spatial Linkage Operation | enum + `buffer_radii_m[]`, `network_*`, `kernel_*`, `intersection_min_overlap_pct` | |
 | Geocoding Precision | enum + `geocoding_mixed_breakdown` | |
@@ -81,12 +81,16 @@ is the smallest valid record, using CORE fields only.
 **Questionnaire data.** For `origin = QUESTIONNAIRE` there is no separate linkage step, so
 `spatial_linkage_unit`, `operation` and `aggregation` can be `NOT_APPLICABLE`
 ([example](tests/data/valid/ExposureLinkageCollection-questionnaire_noise.yaml)).
+`NOT_APPLICABLE` is not allowed for any other origin.
+
+**Text fields.** Required text fields (cohort name and acronym, exposure name, unit,
+dataset name and version, relinkage reason) must not be empty.
 
 ## Conditional rules enforced
 
 | If... | ...then required |
 |---|---|
-| `domain`, `origin`, `temporal_resolution`, `metric`, uncertainty `type`, `geocoding_precision` or `residential_history` is `OTHER` | the matching `*_other` field |
+| `domain`, `origin`, spatial resolution `type`, `temporal_resolution`, `metric`, `validation_design`, uncertainty `type`, `geocoding_precision` or `residential_history` is `OTHER` | the matching `*_other` field |
 | `end = Ongoing` | `last_updated` |
 | a citation | at least one of `doi`, `url`, `text` |
 | a citation with a `url` | `accessed` |
@@ -109,6 +113,7 @@ is the smallest valid record, using CORE fields only.
 | `geocoding_precision = MIXED` | `geocoding_mixed_breakdown` |
 | `participant_coverage_pct` is given | `coverage_unit` |
 | `residential_history = PARTIAL_HISTORY` | `residential_history_detail` |
+| `spatial_linkage_unit` or `operation` is `NOT_APPLICABLE` | `origin = QUESTIONNAIRE` |
 
 Every rule has a counter-example in [`tests/data/invalid/`](tests/data/invalid/) that
 breaks exactly that rule, and declares the error it must raise. Together with the valid
@@ -120,6 +125,10 @@ These rules are stated in the slot descriptions but **not yet enforced**:
 |---|---|
 | `aggregation` includes `MULTI_YEAR_MEAN` | `aggregation_years` |
 | `aggregation` includes `PERCENTILE` | `aggregation_percentile` |
+| `aggregation` includes `MEAN_WITHIN_CIRCULAR_BUFFER` | `buffer_radii_m` |
+| `aggregation` includes `MEAN_WITHIN_NETWORK_BUFFER` | `network_mode`, and `network_distance_m` or `network_time_min` |
+| `aggregation` includes `KERNEL_DENSITY_WEIGHTED_AVERAGE` | `kernel_bandwidth_m`, `kernel_grid_resolution_m` |
+| `aggregation` includes `NOT_APPLICABLE` | `origin = QUESTIONNAIRE`, and no other aggregation value |
 | `exposure_window` includes `N_YEARS_BEFORE_INDEX` | `exposure_window_years` |
 | `exposure_window` includes `PRENATAL` | `trimesters` |
 | `exposure_window` includes `CRITICAL_WINDOW` | `exposure_window_detail` |

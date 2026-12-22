@@ -43,7 +43,7 @@ records:
           value: 5.0
           unit: ug/m3
       uncertainty:
-        type: MODEL_LEVEL_RMSE_ONLY
+        - type: MODEL_LEVEL_RMSE_ONLY
     linkage:
       spatial_linkage_unit: GEOCODED_ADDRESS
       operation: CIRCULAR_BUFFER

@@ -38,6 +38,7 @@ prefixes:
   CAS: "https://identifiers.org/cas:"
   DTXSID: https://comptox.epa.gov/dashboard/chemical/details/
   ORCID: https://orcid.org/
+  CHEBI: http://purl.obolibrary.org/obo/CHEBI_
 default_prefix: expo
 default_range: string
 imports:
@@ -68,6 +69,7 @@ types:
     base: URIorCURIE
     uri: xsd:anyURI
     description: Compact identifier, e.g. INCHIKEY:..., ENVO:..., MESH:...
+    pattern: "^[A-Za-z][A-Za-z0-9_.]*:\\S+$"
   UcumCode:
     typeof: string
     base: str
@@ -76,6 +78,7 @@ types:
       UCUM case-sensitive code, e.g. ug/m3, ng/m3, [ppb], [ppm], Cel, mm,
       m/s, W/m2, /km2, %, 1 (dimensionless index). dB(A) has no UCUM code -
       use "dB" with weighting recorded in exposure_variable.
+    pattern: "\\S"
 
 # ---------------------------------------------------------------- classes
 # Field titles and descriptions follow "Implementation 1 - GA4GH Metadata
@@ -116,7 +119,8 @@ classes:
         description: >-
           For questionnaire / self-report data there is no separate step
           linking environmental data to participants: use NOT_APPLICABLE for
-          spatial_linkage_unit, operation and aggregation.
+          spatial_linkage_unit, operation and aggregation. NOT_APPLICABLE is
+          only allowed when source_data.origin = QUESTIONNAIRE.
       creators:
         title: Creator(s)
         range: Person
@@ -124,6 +128,37 @@ classes:
         inlined_as_list: true
         recommended: true
         description: Main researchers involved.
+    rules:
+      - description: NOT_APPLICABLE spatial linkage unit is only for questionnaire data.
+        preconditions:
+          slot_conditions:
+            linkage:
+              range_expression:
+                slot_conditions:
+                  spatial_linkage_unit:
+                    equals_string: NOT_APPLICABLE
+        postconditions:
+          slot_conditions:
+            source_data:
+              range_expression:
+                slot_conditions:
+                  origin:
+                    equals_string: QUESTIONNAIRE
+      - description: NOT_APPLICABLE linkage operation is only for questionnaire data.
+        preconditions:
+          slot_conditions:
+            linkage:
+              range_expression:
+                slot_conditions:
+                  operation:
+                    equals_string: NOT_APPLICABLE
+        postconditions:
+          slot_conditions:
+            source_data:
+              range_expression:
+                slot_conditions:
+                  origin:
+                    equals_string: QUESTIONNAIRE
 
   Cohort:
     title: Cohort / Study Name / Exposure Resource
@@ -133,11 +168,13 @@ classes:
       name:
         title: Cohort / Study Name / Exposure Resource
         required: true
+        pattern: "\\S"
         description: >-
           The full name of the cohort or study that collected or linked this
           exposure data, e.g. UK Biobank.
       acronym:
         required: true
+        pattern: "\\S"
         description: The acronym of the cohort or study, e.g. UKB.
       collection_countries:
         title: Country or territory of Cohort Participant Data Collection
@@ -164,6 +201,7 @@ classes:
       name:
         title: Exposure Variable Name
         required: true
+        pattern: "\\S"
         description: >-
           The specific, standardised name of the individual exposure variable
           being described, mapped where possible to an ontology or taxonomy,
@@ -175,7 +213,8 @@ classes:
         recommended: true
         description: >-
           Ontology terms for the exposure variable, if available. Include all
-          relevant terms. Chemicals: INCHIKEY (preferred), PUBCHEM, DTXSID, CAS.
+          relevant terms. Chemicals: INCHIKEY (preferred), CHEBI, DTXSID,
+          PUBCHEM, CAS.
           Physical/environmental: ExO, ENVO, MESH. Leave out if there is no
           standard ID.
       unit:
@@ -214,12 +253,14 @@ classes:
       dataset_name:
         title: Model / Dataset Name and Version
         required: true
+        pattern: "\\S"
         description: >-
           The specific model, product, or dataset name, e.g. ELAPSE LUR, ERA5,
           MODIS MOD13A3. Multiple versions of the same model produce different
           exposure estimates, so the version is recorded separately.
       dataset_version:
         required: true
+        pattern: "\\S"
         description: >-
           Version number or release year, e.g. 2.0, 006, 2023.
       dataset_version_date:
@@ -294,13 +335,16 @@ classes:
       uncertainty:
         title: Uncertainty / Prediction Measures
         range: Uncertainty
-        inlined: true
+        multivalued: true
+        inlined_as_list: true
         recommended: true
         description: >-
           Whether the exposure model or dataset provides quantified uncertainty
           estimates for individual predictions (per grid cell or location
-          estimate), and if so, the form they take. Not the same as the
-          validation metrics, which describe overall model performance.
+          estimate), and if so, the form they take. List one entry per form
+          where several are provided (e.g. SD and 95% prediction interval).
+          Not the same as the validation metrics, which describe overall model
+          performance.
     rules:
       - description: OTHER origin must be specified.
         preconditions:
@@ -345,7 +389,10 @@ classes:
           Bibliographic citation, e.g. Author et al. (YYYY). Journal.
       used_for_linkage:
         range: boolean
-        description: true for the data used to link (the * in the spreadsheet).
+        recommended: true
+        description: >-
+          true for the data used to link (the * in the spreadsheet). Mark at
+          least one citation.
     any_of:
       - slot_conditions:
           doi:
@@ -397,6 +444,8 @@ classes:
       type:
         range: SpatialResolutionTypeEnum
         required: true
+      type_other:
+        description: Required when type = OTHER.
       cell_width:
         range: float
         description: For GRID_METRIC (metres) or GRID_DEGREE (degrees).
@@ -409,6 +458,15 @@ classes:
         range: integer
         description: Approximate size of the administrative unit, in residents.
     rules:
+      - description: OTHER spatial resolution type must be specified.
+        preconditions:
+          slot_conditions:
+            type:
+              equals_string: OTHER
+        postconditions:
+          slot_conditions:
+            type_other:
+              required: true
       - description: Metric grid needs cell size.
         preconditions:
           slot_conditions:
@@ -482,6 +540,8 @@ classes:
       validation_design:
         range: ValidationDesignEnum
         description: Required for R2 (LOOCV, independent test set, temporal or overall).
+      validation_design_other:
+        description: Required when validation_design = OTHER, e.g. spatial blocked cross-validation.
       value:
         range: float
         required: true
@@ -497,6 +557,15 @@ classes:
         postconditions:
           slot_conditions:
             metric_other:
+              required: true
+      - description: OTHER validation design must be specified.
+        preconditions:
+          slot_conditions:
+            validation_design:
+              equals_string: OTHER
+        postconditions:
+          slot_conditions:
+            validation_design_other:
               required: true
       - description: R2 needs the validation design.
         preconditions:
@@ -680,6 +749,12 @@ classes:
           aggregation (e.g. annual mean, daily maximum) and spatial aggregation
           (e.g. mean within buffer, distance to nearest feature, kernel density
           weighted average), so list one of each where both apply.
+          MEAN_WITHIN_CIRCULAR_BUFFER requires buffer_radii_m.
+          MEAN_WITHIN_NETWORK_BUFFER requires network_mode and
+          network_distance_m or network_time_min.
+          KERNEL_DENSITY_WEIGHTED_AVERAGE requires kernel_bandwidth_m and
+          kernel_grid_resolution_m. NOT_APPLICABLE is only for origin =
+          QUESTIONNAIRE and is not combined with other values.
       aggregation_other:
         description: Required when aggregation includes OTHER.
       aggregation_years:
@@ -938,6 +1013,7 @@ classes:
         description: Re-linkage date, YYYY-MM-DD.
       reason:
         required: true
+        pattern: "\\S"
         description: Brief description of the reason.
 
   Person:
@@ -1257,6 +1333,10 @@ enums:
       ADMINISTRATIVE_UNIT:
       POINT_ADDRESS:
       POINT_GPS:
+      OTHER:
+        description: >-
+          Other, e.g. a monitoring station network or vector features (specify
+          in type_other).
   TemporalResolutionEnum:
     permissible_values:
       SUB_HOURLY:
@@ -1295,6 +1375,8 @@ enums:
       TEMPORAL:
       OVERALL:
       GROUND_MONITOR_COMPARISON:
+      OTHER:
+        description: Other (specify in validation_design_other).
   UncertaintyTypeEnum:
     permissible_values:
       NOT_AVAILABLE:

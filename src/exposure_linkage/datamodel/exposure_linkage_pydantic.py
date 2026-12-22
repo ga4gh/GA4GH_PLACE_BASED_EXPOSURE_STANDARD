@@ -89,6 +89,8 @@ linkml_meta = LinkMLMeta({'annotations': {'ga4gh_maturity': {'tag': 'ga4gh_matur
      'name': 'exposure_linkage',
      'prefixes': {'CAS': {'prefix_prefix': 'CAS',
                           'prefix_reference': 'https://identifiers.org/cas:'},
+                  'CHEBI': {'prefix_prefix': 'CHEBI',
+                            'prefix_reference': 'http://purl.obolibrary.org/obo/CHEBI_'},
                   'DTXSID': {'prefix_prefix': 'DTXSID',
                              'prefix_reference': 'https://comptox.epa.gov/dashboard/chemical/details/'},
                   'ENVO': {'prefix_prefix': 'ENVO',
@@ -120,6 +122,7 @@ linkml_meta = LinkMLMeta({'annotations': {'ga4gh_maturity': {'tag': 'ga4gh_matur
                                         'ENVO:..., MESH:...',
                          'from_schema': 'https://w3id.org/ga4gh/exposure-linkage',
                          'name': 'CURIE',
+                         'pattern': '^[A-Za-z][A-Za-z0-9_.]*:\\S+$',
                          'typeof': 'uriorcurie',
                          'uri': 'xsd:anyURI'},
                'PartialDate': {'base': 'str',
@@ -155,6 +158,7 @@ linkml_meta = LinkMLMeta({'annotations': {'ga4gh_maturity': {'tag': 'ga4gh_matur
                                            'exposure_variable.',
                             'from_schema': 'https://w3id.org/ga4gh/exposure-linkage',
                             'name': 'UcumCode',
+                            'pattern': '\\S',
                             'typeof': 'string',
                             'uri': 'xsd:string'}}} )
 
@@ -476,6 +480,10 @@ class SpatialResolutionTypeEnum(str, Enum):
     ADMINISTRATIVE_UNIT = "ADMINISTRATIVE_UNIT"
     POINT_ADDRESS = "POINT_ADDRESS"
     POINT_GPS = "POINT_GPS"
+    OTHER = "OTHER"
+    """
+    Other, e.g. a monitoring station network or vector features (specify in type_other).
+    """
 
 
 class TemporalResolutionEnum(str, Enum):
@@ -533,6 +541,10 @@ class ValidationDesignEnum(str, Enum):
     TEMPORAL = "TEMPORAL"
     OVERALL = "OVERALL"
     GROUND_MONITOR_COMPARISON = "GROUND_MONITOR_COMPARISON"
+    OTHER = "OTHER"
+    """
+    Other (specify in validation_design_other).
+    """
 
 
 class UncertaintyTypeEnum(str, Enum):
@@ -812,13 +824,29 @@ class ExposureLinkageRecord(ConfiguredBaseModel):
     """
     One exposure variable linked to one cohort.
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/ga4gh/exposure-linkage'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/ga4gh/exposure-linkage',
+         'rules': [{'description': 'NOT_APPLICABLE spatial linkage unit is only for '
+                                   'questionnaire data.',
+                    'postconditions': {'slot_conditions': {'source_data': {'name': 'source_data',
+                                                                           'range_expression': {'slot_conditions': {'origin': {'equals_string': 'QUESTIONNAIRE',
+                                                                                                                               'name': 'origin'}}}}}},
+                    'preconditions': {'slot_conditions': {'linkage': {'name': 'linkage',
+                                                                      'range_expression': {'slot_conditions': {'spatial_linkage_unit': {'equals_string': 'NOT_APPLICABLE',
+                                                                                                                                        'name': 'spatial_linkage_unit'}}}}}}},
+                   {'description': 'NOT_APPLICABLE linkage operation is only for '
+                                   'questionnaire data.',
+                    'postconditions': {'slot_conditions': {'source_data': {'name': 'source_data',
+                                                                           'range_expression': {'slot_conditions': {'origin': {'equals_string': 'QUESTIONNAIRE',
+                                                                                                                               'name': 'origin'}}}}}},
+                    'preconditions': {'slot_conditions': {'linkage': {'name': 'linkage',
+                                                                      'range_expression': {'slot_conditions': {'operation': {'equals_string': 'NOT_APPLICABLE',
+                                                                                                                             'name': 'operation'}}}}}}}]})
 
     id: str = Field(default=..., description="""Stable record identifier, e.g. UKB-NO2-ELAPSE-2010.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureLinkageRecord']} })
     cohort: Cohort = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureLinkageRecord']} })
     exposure: ExposureVariable = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureLinkageRecord']} })
     source_data: SourceDataset = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureLinkageRecord']} })
-    linkage: Linkage = Field(default=..., description="""For questionnaire / self-report data there is no separate step linking environmental data to participants: use NOT_APPLICABLE for spatial_linkage_unit, operation and aggregation.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureLinkageRecord']} })
+    linkage: Linkage = Field(default=..., description="""For questionnaire / self-report data there is no separate step linking environmental data to participants: use NOT_APPLICABLE for spatial_linkage_unit, operation and aggregation. NOT_APPLICABLE is only allowed when source_data.origin = QUESTIONNAIRE.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureLinkageRecord']} })
     creators: Optional[list[Person]] = Field(default=None, title="Creator(s)", description="""Main researchers involved.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureLinkageRecord'], 'recommended': True} })
 
 
@@ -833,6 +861,32 @@ class Cohort(ConfiguredBaseModel):
     acronym: str = Field(default=..., description="""The acronym of the cohort or study, e.g. UKB.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Cohort']} })
     collection_countries: list[CountryCodeEnum] = Field(default=..., title="Country or territory of Cohort Participant Data Collection", description="""The country or countries in which study participants were recruited and/or in which the environmental exposure data were collected. Use ISO 3166-1 alpha-2 codes.""", min_length=1, json_schema_extra = { "linkml_meta": {'domain_of': ['Cohort']} })
 
+    @field_validator('name')
+    def pattern_name(cls, v):
+        pattern=re.compile(r"\S")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid name format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid name format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+    @field_validator('acronym')
+    def pattern_acronym(cls, v):
+        pattern=re.compile(r"\S")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid acronym format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid acronym format: {v}"
+            raise ValueError(err_msg)
+        return v
+
 
 class ExposureVariable(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/ga4gh/exposure-linkage',
@@ -845,8 +899,21 @@ class ExposureVariable(ConfiguredBaseModel):
     domain: ExposureDomainEnum = Field(default=..., title="Exposure Domain", description="""The top-level category of the exposure. Classifies the type of environmental stressor.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureVariable']} })
     domain_other: Optional[str] = Field(default=None, description="""Required when domain = OTHER.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureVariable']} })
     name: str = Field(default=..., title="Exposure Variable Name", description="""The specific, standardised name of the individual exposure variable being described, mapped where possible to an ontology or taxonomy, e.g. NO2, PM2.5, O3, Lden, NDVI, LST, or a sociodemographic index name.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Cohort', 'ExposureVariable', 'Person']} })
-    ontology_terms: Optional[list[URIorCURIE]] = Field(default=None, title="Ontology/Taxonomy Term ID", description="""Ontology terms for the exposure variable, if available. Include all relevant terms. Chemicals: INCHIKEY (preferred), PUBCHEM, DTXSID, CAS. Physical/environmental: ExO, ENVO, MESH. Leave out if there is no standard ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureVariable'], 'recommended': True} })
+    ontology_terms: Optional[list[URIorCURIE]] = Field(default=None, title="Ontology/Taxonomy Term ID", description="""Ontology terms for the exposure variable, if available. Include all relevant terms. Chemicals: INCHIKEY (preferred), CHEBI, DTXSID, PUBCHEM, CAS. Physical/environmental: ExO, ENVO, MESH. Leave out if there is no standard ID.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureVariable'], 'recommended': True} })
     unit: str = Field(default=..., title="Unit of Measure", description="""The physical or index unit in which the exposure value is expressed. Use UCUM symbols where applicable. N/A for categorical variables.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureVariable', 'ValidationMetric', 'Uncertainty']} })
+
+    @field_validator('name')
+    def pattern_name(cls, v):
+        pattern=re.compile(r"\S")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid name format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid name format: {v}"
+            raise ValueError(err_msg)
+        return v
 
 
 class SourceDataset(ConfiguredBaseModel):
@@ -884,7 +951,33 @@ class SourceDataset(ConfiguredBaseModel):
     update_frequency: Optional[str] = Field(default=None, description="""Required when temporal_resolution = PERIODIC_UPDATE, e.g. every 5 years.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SourceDataset']} })
     validation_metrics: Optional[list[ValidationMetric]] = Field(default=None, title="Exposure Data Model / Data Validation Status", description="""Whether the exposure model or dataset has been evaluated against ground-based observations or direct measurements, and if so, the reported performance metrics. Validation here refers to evaluation on data not used in model training (e.g. a held-out test set, leave-one-out cross-validation, or an independent monitoring dataset). For LUR models, report spatial R2. Where temporal variation is also modelled, report temporal R2 separately.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SourceDataset'], 'recommended': True} })
     validation_reported: Optional[bool] = Field(default=None, description="""false means \"Not validated / not reported\".""", json_schema_extra = { "linkml_meta": {'domain_of': ['SourceDataset']} })
-    uncertainty: Optional[Uncertainty] = Field(default=None, title="Uncertainty / Prediction Measures", description="""Whether the exposure model or dataset provides quantified uncertainty estimates for individual predictions (per grid cell or location estimate), and if so, the form they take. Not the same as the validation metrics, which describe overall model performance.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SourceDataset'], 'recommended': True} })
+    uncertainty: Optional[list[Uncertainty]] = Field(default=None, title="Uncertainty / Prediction Measures", description="""Whether the exposure model or dataset provides quantified uncertainty estimates for individual predictions (per grid cell or location estimate), and if so, the form they take. List one entry per form where several are provided (e.g. SD and 95% prediction interval). Not the same as the validation metrics, which describe overall model performance.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SourceDataset'], 'recommended': True} })
+
+    @field_validator('dataset_name')
+    def pattern_dataset_name(cls, v):
+        pattern=re.compile(r"\S")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid dataset_name format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid dataset_name format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+    @field_validator('dataset_version')
+    def pattern_dataset_version(cls, v):
+        pattern=re.compile(r"\S")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid dataset_version format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid dataset_version format: {v}"
+            raise ValueError(err_msg)
+        return v
 
 
 class Citation(ConfiguredBaseModel):
@@ -902,7 +995,7 @@ class Citation(ConfiguredBaseModel):
     url: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Citation']} })
     accessed: Optional[date] = Field(default=None, description="""Access date, YYYY-MM-DD. Required when url is given.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Citation']} })
     text: Optional[str] = Field(default=None, description="""Bibliographic citation, e.g. Author et al. (YYYY). Journal.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Citation']} })
-    used_for_linkage: Optional[bool] = Field(default=None, description="""true for the data used to link (the * in the spreadsheet).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Citation']} })
+    used_for_linkage: Optional[bool] = Field(default=None, description="""true for the data used to link (the * in the spreadsheet). Mark at least one citation.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Citation'], 'recommended': True} })
 
     @field_validator('doi')
     def pattern_doi(cls, v):
@@ -933,7 +1026,12 @@ class GeographicCoverage(ConfiguredBaseModel):
 
 class SpatialResolution(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/ga4gh/exposure-linkage',
-         'rules': [{'description': 'Metric grid needs cell size.',
+         'rules': [{'description': 'OTHER spatial resolution type must be specified.',
+                    'postconditions': {'slot_conditions': {'type_other': {'name': 'type_other',
+                                                                          'required': True}}},
+                    'preconditions': {'slot_conditions': {'type': {'equals_string': 'OTHER',
+                                                                   'name': 'type'}}}},
+                   {'description': 'Metric grid needs cell size.',
                     'postconditions': {'slot_conditions': {'cell_height': {'name': 'cell_height',
                                                                            'required': True},
                                                            'cell_width': {'name': 'cell_width',
@@ -954,6 +1052,7 @@ class SpatialResolution(ConfiguredBaseModel):
                                                                    'name': 'type'}}}}]})
 
     type: SpatialResolutionTypeEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SpatialResolution', 'Uncertainty']} })
+    type_other: Optional[str] = Field(default=None, description="""Required when type = OTHER.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SpatialResolution', 'Uncertainty']} })
     cell_width: Optional[float] = Field(default=None, description="""For GRID_METRIC (metres) or GRID_DEGREE (degrees).""", json_schema_extra = { "linkml_meta": {'domain_of': ['SpatialResolution']} })
     cell_height: Optional[float] = Field(default=None, description="""For GRID_METRIC (metres) or GRID_DEGREE (degrees).""", json_schema_extra = { "linkml_meta": {'domain_of': ['SpatialResolution']} })
     admin_unit_name: Optional[str] = Field(default=None, description="""For ADMINISTRATIVE_UNIT, e.g. LSOA, census tract, postal code.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SpatialResolution']} })
@@ -980,6 +1079,11 @@ class ValidationMetric(ConfiguredBaseModel):
                                                                             'required': True}}},
                     'preconditions': {'slot_conditions': {'metric': {'equals_string': 'OTHER',
                                                                      'name': 'metric'}}}},
+                   {'description': 'OTHER validation design must be specified.',
+                    'postconditions': {'slot_conditions': {'validation_design_other': {'name': 'validation_design_other',
+                                                                                       'required': True}}},
+                    'preconditions': {'slot_conditions': {'validation_design': {'equals_string': 'OTHER',
+                                                                                'name': 'validation_design'}}}},
                    {'description': 'R2 needs the validation design.',
                     'postconditions': {'slot_conditions': {'validation_design': {'name': 'validation_design',
                                                                                  'required': True}}},
@@ -999,6 +1103,7 @@ class ValidationMetric(ConfiguredBaseModel):
     metric: ValidationMetricEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ValidationMetric']} })
     metric_other: Optional[str] = Field(default=None, description="""Required when metric = OTHER.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ValidationMetric']} })
     validation_design: Optional[ValidationDesignEnum] = Field(default=None, description="""Required for R2 (LOOCV, independent test set, temporal or overall).""", json_schema_extra = { "linkml_meta": {'domain_of': ['ValidationMetric']} })
+    validation_design_other: Optional[str] = Field(default=None, description="""Required when validation_design = OTHER, e.g. spatial blocked cross-validation.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ValidationMetric']} })
     value: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['ValidationMetric', 'Uncertainty']} })
     unit: Optional[str] = Field(default=None, description="""Required for RMSE and mean bias; omit for R2, r and percentages.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ExposureVariable', 'ValidationMetric', 'Uncertainty']} })
 
@@ -1028,7 +1133,7 @@ class Uncertainty(ConfiguredBaseModel):
                                                                    'name': 'type'}}}}]})
 
     type: UncertaintyTypeEnum = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['SpatialResolution', 'Uncertainty']} })
-    type_other: Optional[str] = Field(default=None, description="""Required when type = OTHER.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Uncertainty']} })
+    type_other: Optional[str] = Field(default=None, description="""Required when type = OTHER.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SpatialResolution', 'Uncertainty']} })
     value: Optional[float] = Field(default=None, description="""Required for SD_PER_UNIT.""", json_schema_extra = { "linkml_meta": {'domain_of': ['ValidationMetric', 'Uncertainty']} })
     lower: Optional[float] = Field(default=None, description="""Required for PREDICTION_INTERVAL_95.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Uncertainty']} })
     upper: Optional[float] = Field(default=None, description="""Required for PREDICTION_INTERVAL_95.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Uncertainty']} })
@@ -1152,7 +1257,7 @@ class Linkage(ConfiguredBaseModel):
     geocoding_precision_other: Optional[str] = Field(default=None, description="""Required when geocoding_precision = OTHER.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Linkage']} })
     geocoding_mixed_breakdown: Optional[str] = Field(default=None, description="""For MIXED, the % at each level, e.g. \"80% building, 20% postcode\".""", json_schema_extra = { "linkml_meta": {'domain_of': ['Linkage']} })
     geocoder: Optional[str] = Field(default=None, title="Geocoding Database Version", description="""The geocoding database and version or release date used to convert participant addresses to coordinates (e.g. StreetMap Premium 2022 Q3, OS AddressBase Plus 2021), or \"Not recorded\".""", json_schema_extra = { "linkml_meta": {'domain_of': ['Linkage'], 'recommended': True} })
-    aggregation: list[AggregationEnum] = Field(default=..., title="Summary Statistic / Aggregation Method used by cohort", description="""The statistical summary or aggregation methods applied to the raw exposure data before assignment to participants. Covers both temporal aggregation (e.g. annual mean, daily maximum) and spatial aggregation (e.g. mean within buffer, distance to nearest feature, kernel density weighted average), so list one of each where both apply.""", min_length=1, json_schema_extra = { "linkml_meta": {'domain_of': ['Linkage']} })
+    aggregation: list[AggregationEnum] = Field(default=..., title="Summary Statistic / Aggregation Method used by cohort", description="""The statistical summary or aggregation methods applied to the raw exposure data before assignment to participants. Covers both temporal aggregation (e.g. annual mean, daily maximum) and spatial aggregation (e.g. mean within buffer, distance to nearest feature, kernel density weighted average), so list one of each where both apply. MEAN_WITHIN_CIRCULAR_BUFFER requires buffer_radii_m. MEAN_WITHIN_NETWORK_BUFFER requires network_mode and network_distance_m or network_time_min. KERNEL_DENSITY_WEIGHTED_AVERAGE requires kernel_bandwidth_m and kernel_grid_resolution_m. NOT_APPLICABLE is only for origin = QUESTIONNAIRE and is not combined with other values.""", min_length=1, json_schema_extra = { "linkml_meta": {'domain_of': ['Linkage']} })
     aggregation_other: Optional[str] = Field(default=None, description="""Required when aggregation includes OTHER.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Linkage']} })
     aggregation_years: Optional[int] = Field(default=None, description="""N years. Required when aggregation includes MULTI_YEAR_MEAN.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['Linkage']} })
     aggregation_percentile: Optional[int] = Field(default=None, description="""N for the Nth percentile. Required when aggregation includes PERCENTILE.""", ge=0, le=100, json_schema_extra = { "linkml_meta": {'domain_of': ['Linkage']} })
@@ -1177,6 +1282,19 @@ class Relinkage(ConfiguredBaseModel):
 
     date: date = Field(default=..., description="""Re-linkage date, YYYY-MM-DD.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Relinkage']} })
     reason: str = Field(default=..., description="""Brief description of the reason.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Relinkage']} })
+
+    @field_validator('reason')
+    def pattern_reason(cls, v):
+        pattern=re.compile(r"\S")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid reason format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid reason format: {v}"
+            raise ValueError(err_msg)
+        return v
 
 
 class Person(ConfiguredBaseModel):

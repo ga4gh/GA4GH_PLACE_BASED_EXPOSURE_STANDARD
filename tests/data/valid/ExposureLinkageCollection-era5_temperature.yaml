@@ -33,7 +33,7 @@ records:
       temporal_resolution: HOURLY
       validation_reported: false
       uncertainty:
-        type: NOT_AVAILABLE
+        - type: NOT_AVAILABLE
     linkage:
       spatial_linkage_unit: GRID_CELL_CONTAINING_ADDRESS
       operation: POINT_IN_POLYGON

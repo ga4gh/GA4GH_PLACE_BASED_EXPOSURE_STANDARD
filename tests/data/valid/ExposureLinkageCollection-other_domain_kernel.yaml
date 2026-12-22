@@ -40,11 +40,15 @@ records:
           validation_design: GROUND_MONITOR_COMPARISON
           value: 0.71
       uncertainty:
-        type: PREDICTION_INTERVAL_95
-        lower: 0.2
-        upper: 3.4
-        unit: kg/km2
-        carried_to_participant_level: false
+        - type: SD_PER_UNIT
+          value: 0.8
+          unit: kg/km2
+          carried_to_participant_level: false
+        - type: PREDICTION_INTERVAL_95
+          lower: 0.2
+          upper: 3.4
+          unit: kg/km2
+          carried_to_participant_level: false
     linkage:
       spatial_linkage_unit: GPS_COORDINATE
       operation: KERNEL_DENSITY_WEIGHTED

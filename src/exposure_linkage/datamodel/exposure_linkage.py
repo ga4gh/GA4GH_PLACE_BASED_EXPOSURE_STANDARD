@@ -63,6 +63,7 @@ version = "0.1.0"
 
 # Namespaces
 CAS = CurieNamespace('CAS', 'https://identifiers.org/cas:')
+CHEBI = CurieNamespace('CHEBI', 'http://purl.obolibrary.org/obo/CHEBI_')
 DTXSID = CurieNamespace('DTXSID', 'https://comptox.epa.gov/dashboard/chemical/details/')
 ENVO = CurieNamespace('ENVO', 'http://purl.obolibrary.org/obo/ENVO_')
 EXO = CurieNamespace('ExO', 'http://purl.obolibrary.org/obo/ExO_')
@@ -298,7 +299,7 @@ class SourceDataset(YAMLRoot):
     update_frequency: Optional[str] = None
     validation_metrics: Optional[Union[Union[dict, "ValidationMetric"], list[Union[dict, "ValidationMetric"]]]] = empty_list()
     validation_reported: Optional[Union[bool, Bool]] = None
-    uncertainty: Optional[Union[dict, "Uncertainty"]] = None
+    uncertainty: Optional[Union[Union[dict, "Uncertainty"], list[Union[dict, "Uncertainty"]]]] = empty_list()
 
     def __post_init__(self, *_: str, **kwargs: Any):
         if self._is_empty(self.origin):
@@ -359,8 +360,7 @@ class SourceDataset(YAMLRoot):
         if self.validation_reported is not None and not isinstance(self.validation_reported, Bool):
             self.validation_reported = Bool(self.validation_reported)
 
-        if self.uncertainty is not None and not isinstance(self.uncertainty, Uncertainty):
-            self.uncertainty = Uncertainty(**as_dict(self.uncertainty))
+        self._normalize_inlined_as_list(slot_name="uncertainty", slot_type=Uncertainty, key_name="type", keyed=False)
 
         super().__post_init__(**kwargs)
 
@@ -438,6 +438,7 @@ class SpatialResolution(YAMLRoot):
     class_model_uri: ClassVar[URIRef] = EXPO.SpatialResolution
 
     type: Union[str, "SpatialResolutionTypeEnum"] = None
+    type_other: Optional[str] = None
     cell_width: Optional[float] = None
     cell_height: Optional[float] = None
     admin_unit_name: Optional[str] = None
@@ -448,6 +449,9 @@ class SpatialResolution(YAMLRoot):
             self.MissingRequiredField("type")
         if not isinstance(self.type, SpatialResolutionTypeEnum):
             self.type = SpatialResolutionTypeEnum(self.type)
+
+        if self.type_other is not None and not isinstance(self.type_other, str):
+            self.type_other = str(self.type_other)
 
         if self.cell_width is not None and not isinstance(self.cell_width, float):
             self.cell_width = float(self.cell_width)
@@ -507,6 +511,7 @@ class ValidationMetric(YAMLRoot):
     value: float = None
     metric_other: Optional[str] = None
     validation_design: Optional[Union[str, "ValidationDesignEnum"]] = None
+    validation_design_other: Optional[str] = None
     unit: Optional[Union[str, UcumCode]] = None
 
     def __post_init__(self, *_: str, **kwargs: Any):
@@ -525,6 +530,9 @@ class ValidationMetric(YAMLRoot):
 
         if self.validation_design is not None and not isinstance(self.validation_design, ValidationDesignEnum):
             self.validation_design = ValidationDesignEnum(self.validation_design)
+
+        if self.validation_design_other is not None and not isinstance(self.validation_design_other, str):
+            self.validation_design_other = str(self.validation_design_other)
 
         if self.unit is not None and not isinstance(self.unit, UcumCode):
             self.unit = UcumCode(self.unit)
@@ -1127,6 +1135,9 @@ class SpatialResolutionTypeEnum(EnumDefinitionImpl):
     ADMINISTRATIVE_UNIT = PermissibleValue(text="ADMINISTRATIVE_UNIT")
     POINT_ADDRESS = PermissibleValue(text="POINT_ADDRESS")
     POINT_GPS = PermissibleValue(text="POINT_GPS")
+    OTHER = PermissibleValue(
+        text="OTHER",
+        description="Other, e.g. a monitoring station network or vector features (specify in type_other).")
 
     _defn = EnumDefinition(
         name="SpatialResolutionTypeEnum",
@@ -1188,6 +1199,9 @@ class ValidationDesignEnum(EnumDefinitionImpl):
     TEMPORAL = PermissibleValue(text="TEMPORAL")
     OVERALL = PermissibleValue(text="OVERALL")
     GROUND_MONITOR_COMPARISON = PermissibleValue(text="GROUND_MONITOR_COMPARISON")
+    OTHER = PermissibleValue(
+        text="OTHER",
+        description="Other (specify in validation_design_other).")
 
     _defn = EnumDefinition(
         name="ValidationDesignEnum",
@@ -1478,10 +1492,12 @@ slots.exposureLinkageRecord__creators = Slot(uri=EXPO.creators, name="exposureLi
                    model_uri=EXPO.exposureLinkageRecord__creators, domain=None, range=Optional[Union[Union[dict, Person], list[Union[dict, Person]]]])
 
 slots.cohort__name = Slot(uri=EXPO.name, name="cohort__name", curie=EXPO.curie('name'),
-                   model_uri=EXPO.cohort__name, domain=None, range=str)
+                   model_uri=EXPO.cohort__name, domain=None, range=str,
+                   pattern=re.compile(r'\S'))
 
 slots.cohort__acronym = Slot(uri=EXPO.acronym, name="cohort__acronym", curie=EXPO.curie('acronym'),
-                   model_uri=EXPO.cohort__acronym, domain=None, range=str)
+                   model_uri=EXPO.cohort__acronym, domain=None, range=str,
+                   pattern=re.compile(r'\S'))
 
 slots.cohort__collection_countries = Slot(uri=EXPO.collection_countries, name="cohort__collection_countries", curie=EXPO.curie('collection_countries'),
                    model_uri=EXPO.cohort__collection_countries, domain=None, range=Union[Union[str, "CountryCodeEnum"], list[Union[str, "CountryCodeEnum"]]])
@@ -1493,7 +1509,8 @@ slots.exposureVariable__domain_other = Slot(uri=EXPO.domain_other, name="exposur
                    model_uri=EXPO.exposureVariable__domain_other, domain=None, range=Optional[str])
 
 slots.exposureVariable__name = Slot(uri=EXPO.name, name="exposureVariable__name", curie=EXPO.curie('name'),
-                   model_uri=EXPO.exposureVariable__name, domain=None, range=str)
+                   model_uri=EXPO.exposureVariable__name, domain=None, range=str,
+                   pattern=re.compile(r'\S'))
 
 slots.exposureVariable__ontology_terms = Slot(uri=EXPO.ontology_terms, name="exposureVariable__ontology_terms", curie=EXPO.curie('ontology_terms'),
                    model_uri=EXPO.exposureVariable__ontology_terms, domain=None, range=Optional[Union[Union[str, CURIE], list[Union[str, CURIE]]]])
@@ -1508,10 +1525,12 @@ slots.sourceDataset__origin_other = Slot(uri=EXPO.origin_other, name="sourceData
                    model_uri=EXPO.sourceDataset__origin_other, domain=None, range=Optional[str])
 
 slots.sourceDataset__dataset_name = Slot(uri=EXPO.dataset_name, name="sourceDataset__dataset_name", curie=EXPO.curie('dataset_name'),
-                   model_uri=EXPO.sourceDataset__dataset_name, domain=None, range=str)
+                   model_uri=EXPO.sourceDataset__dataset_name, domain=None, range=str,
+                   pattern=re.compile(r'\S'))
 
 slots.sourceDataset__dataset_version = Slot(uri=EXPO.dataset_version, name="sourceDataset__dataset_version", curie=EXPO.curie('dataset_version'),
-                   model_uri=EXPO.sourceDataset__dataset_version, domain=None, range=str)
+                   model_uri=EXPO.sourceDataset__dataset_version, domain=None, range=str,
+                   pattern=re.compile(r'\S'))
 
 slots.sourceDataset__dataset_version_date = Slot(uri=EXPO.dataset_version_date, name="sourceDataset__dataset_version_date", curie=EXPO.curie('dataset_version_date'),
                    model_uri=EXPO.sourceDataset__dataset_version_date, domain=None, range=Optional[Union[str, PartialDate]])
@@ -1544,7 +1563,7 @@ slots.sourceDataset__validation_reported = Slot(uri=EXPO.validation_reported, na
                    model_uri=EXPO.sourceDataset__validation_reported, domain=None, range=Optional[Union[bool, Bool]])
 
 slots.sourceDataset__uncertainty = Slot(uri=EXPO.uncertainty, name="sourceDataset__uncertainty", curie=EXPO.curie('uncertainty'),
-                   model_uri=EXPO.sourceDataset__uncertainty, domain=None, range=Optional[Union[dict, Uncertainty]])
+                   model_uri=EXPO.sourceDataset__uncertainty, domain=None, range=Optional[Union[Union[dict, Uncertainty], list[Union[dict, Uncertainty]]]])
 
 slots.citation__doi = Slot(uri=EXPO.doi, name="citation__doi", curie=EXPO.curie('doi'),
                    model_uri=EXPO.citation__doi, domain=None, range=Optional[str],
@@ -1573,6 +1592,9 @@ slots.geographicCoverage__description = Slot(uri=EXPO.description, name="geograp
 
 slots.spatialResolution__type = Slot(uri=EXPO.type, name="spatialResolution__type", curie=EXPO.curie('type'),
                    model_uri=EXPO.spatialResolution__type, domain=None, range=Union[str, "SpatialResolutionTypeEnum"])
+
+slots.spatialResolution__type_other = Slot(uri=EXPO.type_other, name="spatialResolution__type_other", curie=EXPO.curie('type_other'),
+                   model_uri=EXPO.spatialResolution__type_other, domain=None, range=Optional[str])
 
 slots.spatialResolution__cell_width = Slot(uri=EXPO.cell_width, name="spatialResolution__cell_width", curie=EXPO.curie('cell_width'),
                    model_uri=EXPO.spatialResolution__cell_width, domain=None, range=Optional[float])
@@ -1603,6 +1625,9 @@ slots.validationMetric__metric_other = Slot(uri=EXPO.metric_other, name="validat
 
 slots.validationMetric__validation_design = Slot(uri=EXPO.validation_design, name="validationMetric__validation_design", curie=EXPO.curie('validation_design'),
                    model_uri=EXPO.validationMetric__validation_design, domain=None, range=Optional[Union[str, "ValidationDesignEnum"]])
+
+slots.validationMetric__validation_design_other = Slot(uri=EXPO.validation_design_other, name="validationMetric__validation_design_other", curie=EXPO.curie('validation_design_other'),
+                   model_uri=EXPO.validationMetric__validation_design_other, domain=None, range=Optional[str])
 
 slots.validationMetric__value = Slot(uri=EXPO.value, name="validationMetric__value", curie=EXPO.curie('value'),
                    model_uri=EXPO.validationMetric__value, domain=None, range=float)
@@ -1737,7 +1762,8 @@ slots.relinkage__date = Slot(uri=EXPO.date, name="relinkage__date", curie=EXPO.c
                    model_uri=EXPO.relinkage__date, domain=None, range=Union[str, XSDDate])
 
 slots.relinkage__reason = Slot(uri=EXPO.reason, name="relinkage__reason", curie=EXPO.curie('reason'),
-                   model_uri=EXPO.relinkage__reason, domain=None, range=str)
+                   model_uri=EXPO.relinkage__reason, domain=None, range=str,
+                   pattern=re.compile(r'\S'))
 
 slots.person__name = Slot(uri=EXPO.name, name="person__name", curie=EXPO.curie('name'),
                    model_uri=EXPO.person__name, domain=None, range=Optional[str])
